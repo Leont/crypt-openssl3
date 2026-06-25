@@ -697,12 +697,14 @@ static SV* S_make_param_scalar(pTHX_ OSSL_PARAM* iter) {
 			OSSL_PARAM_END,\
 		};\
 		if (prefix ## _get_params(arg, params)) {\
+			void* data = NULL;\
 			if (OSSL_PARAM_modified(params)) {\
-				params->data = OPENSSL_zalloc(params->return_size);\
+				data = params->data = OPENSSL_zalloc(params->return_size);\
 				params->data_size = params->return_size;\
 			}\
 			if (prefix ## _get_params(arg, params))\
 				RETVAL = make_param_scalar(params);\
+			OPENSSL_free(data);\
 		}\
 	}
 
