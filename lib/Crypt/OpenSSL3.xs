@@ -1556,7 +1556,7 @@ PPCODE:
 
 const ASN1_INTEGER* X509_get_authority_serial(Crypt::OpenSSL3::X509 x)
 POSTCALL:
-	if (RETVAL)
+	if (!RETVAL)
 		XSRETURN_UNDEF;
 
 void X509_set_proxy_flag(Crypt::OpenSSL3::X509 x)
