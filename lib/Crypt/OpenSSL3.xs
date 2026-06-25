@@ -3180,7 +3180,7 @@ POSTCALL:
 	RETVAL = X509_ALGOR_dup(RETVAL);
 
 bool TS_MSG_IMPRINT_set_msg(Crypt::OpenSSL3::Timestamp::Imprint a, unsigned char *d, int length(d))
-C_ARGS: a, OPENSSL_strndup(d, XSauto_length_of_d), XSauto_length_of_d
+C_ARGS: a, OPENSSL_memdup(d, XSauto_length_of_d), XSauto_length_of_d
 
 ASN1_OCTET_STRING* TS_MSG_IMPRINT_get_msg(Crypt::OpenSSL3::Timestamp::Imprint a)
 
@@ -3446,8 +3446,6 @@ POSTCALL:
 		BIO_up_ref(b);
 
 bool TS_VERIFY_CTX_set_imprint(Crypt::OpenSSL3::Timestamp::Verifier ctx, unsigned char *hexstr, long length(hexstr))
-INIT:
-	hexstr = OPENSSL_strndup(hexstr, XSauto_length_of_hexstr);
 
 bool TS_VERIFY_CTX_set_store(Crypt::OpenSSL3::Timestamp::Verifier ctx, Crypt::OpenSSL3::X509::Store s)
 POSTCALL:
