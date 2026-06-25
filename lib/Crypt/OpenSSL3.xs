@@ -170,7 +170,7 @@ DUPLICATING_TYPE(SCT, X509__Transparency__Timestamp, X509::Transparency::Timesta
 DUPLICATING_TYPE(PKCS7, PKCS7, PKCS7)
 
 DUPLICATING_TYPE(TS_REQ, Timestamp__Request, Timestamp::Request)
-DUPLICATING_TYPE(TS_RESP, Timestamp__Response, Timestamp::Respone)
+DUPLICATING_TYPE(TS_RESP, Timestamp__Response, Timestamp::Response)
 DUPLICATING_TYPE(TS_MSG_IMPRINT, Timestamp__Imprint, Timestamp::Imprint)
 DUPLICATING_TYPE(TS_TST_INFO, Timestamp__TokenInfo, Timestamp::TokenInfo)
 DUPLICATING_TYPE(TS_STATUS_INFO, Timestamp__StatusInfo, Timestamp::StatusInfo)
@@ -190,7 +190,7 @@ SIMPLE_TYPE(SSL_METHOD, SSL__Method, SSL::Method, const)
 COUNTING_TYPE(SSL_CTX, SSL__Context, SSL::Context)
 COUNTING_TYPE(SSL, SSL, SSL)
 DUPLICATING_TYPE(SSL_SESSION, SSL__Session, SSL::Session)
-SIMPLE_TYPE(SSL_CIPHER, SSL__Cipher, SSL::Context, const)
+SIMPLE_TYPE(SSL_CIPHER, SSL__Cipher, SSL::Cipher, const)
 
 #if OPENSSL_VERSION_PREREQ(3, 2)
 typedef struct HPKE {
