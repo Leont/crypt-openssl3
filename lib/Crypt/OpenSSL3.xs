@@ -3960,12 +3960,14 @@ bool EVP_MAC_update(Crypt::OpenSSL3::MAC::Context ctx, const unsigned char *data
 
 SV* EVP_MAC_final(Crypt::OpenSSL3::MAC::Context ctx)
 CODE:
-	size_t outsize;
-	EVP_MAC_final(ctx, NULL, &outsize, 0);
-	unsigned char* ptr = make_buffer(&RETVAL, outsize);
-	int result = EVP_MAC_final(ctx, ptr, &outsize, outsize);
-	if (result)
-		set_buffer_length(RETVAL, outsize);
+	size_t outsize = 0;
+	if (EVP_MAC_final(ctx, NULL, &outsize, 0)) {
+		unsigned char* ptr = make_buffer(&RETVAL, outsize);
+		int result = EVP_MAC_final(ctx, ptr, &outsize, outsize);
+		if (result)
+			set_buffer_length(RETVAL, outsize);
+	} else
+		RETVAL = &PL_sv_undef;
 OUTPUT: RETVAL
 
 NO_OUTPUT int EVP_MAC_finalXOF(Crypt::OpenSSL3::MAC::Context ctx, OUTLIST SV* code, size_t outsize)
