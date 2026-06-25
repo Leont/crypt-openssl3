@@ -21,11 +21,15 @@ use Crypt::OpenSSL3;
 
 =method cmp
 
+=method decode_der
+
 =method delete_entry
 
 =method digest
 
 =method dup
+
+=method encode_der
 
 =method entry_count
 

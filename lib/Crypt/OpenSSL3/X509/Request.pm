@@ -20,11 +20,17 @@ use warnings;
 
 =method check_private_key
 
+=method decode_der
+
 =method delete_attr
 
 =method digest
 
 =method dup
+
+=method encode_der
+
+=method encode_der_tbs
 
 =method get_X509_pubkey
 

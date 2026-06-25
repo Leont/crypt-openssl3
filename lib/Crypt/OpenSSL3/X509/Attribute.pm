@@ -17,6 +17,10 @@ use warnings;
 
 =method create_by_txt
 
+=method decode_der
+
+=method encode_der
+
 =method get_data
 
 =method get_object

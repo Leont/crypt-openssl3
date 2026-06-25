@@ -60,6 +60,14 @@ A C<PKey> can be any kind of asymmetric key. This is a fat interface: no single 
 
 =method write_pem_public_key
 
+=method decode_der_public_key
+
+=method decode_der_private_key
+
+=method encode_der_public_key
+
+=method encode_der_private_key
+
 =method can_sign
 
 =method digestsign_supports_digest

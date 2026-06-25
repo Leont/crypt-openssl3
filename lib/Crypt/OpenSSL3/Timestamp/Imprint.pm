@@ -11,6 +11,10 @@ use Crypt::OpenSSL3;
 
 =method new
 
+=method decode_der
+
+=method encode_der
+
 =method get_algo
 
 =method get_msg

@@ -17,6 +17,10 @@ use Crypt::OpenSSL3;
 
 =method create_by_OBJ
 
+=method decode_der
+
+=method encode_der
+
 =method get_critical
 
 =method get_data

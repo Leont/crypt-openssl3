@@ -11,7 +11,11 @@ use Crypt::OpenSSL3;
 
 =method add_certificate
 
+=method decode_der
+
 =method decrypt
+
+=method encode_der
 
 =method encrypt
 

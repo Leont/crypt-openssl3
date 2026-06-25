@@ -1434,6 +1434,24 @@ const unsigned char *OBJ_get_data(Crypt::OpenSSL3::ASN1::Object obj)
 
 SV* OBJ_to_text(Crypt::OpenSSL3::ASN1::Object a, bool no_name = FALSE)
 
+Crypt::OpenSSL3::ASN1::Object OBJ_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_ASN1_OBJECT(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* OBJ_encode_der(Crypt::OpenSSL3::ASN1::Object x)
+CODE:
+	int length = i2d_ASN1_OBJECT(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_ASN1_OBJECT(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509	PREFIX = X509_
 
@@ -1470,6 +1488,35 @@ POSTCALL:
 
 bool X509_write_der(Crypt::OpenSSL3::X509 x, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, x
+
+Crypt::OpenSSL3::X509 X509_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_X509(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* X509_encode_der(Crypt::OpenSSL3::X509 x)
+CODE:
+	int length = i2d_X509(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_X509(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
+SV* X509_encode_der_tbs(Crypt::OpenSSL3::X509 x)
+CODE:
+	int length = i2d_re_X509_tbs(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_re_X509_tbs(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 const char *X509_get_default_cert_file(class)
 C_ARGS:
@@ -1847,6 +1894,25 @@ CODE:
 OUTPUT: RETVAL
 
 
+Crypt::OpenSSL3::X509::GeneralName GENERAL_NAME_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_GENERAL_NAME(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* GENERAL_NAME_encode_der(Crypt::OpenSSL3::X509::GeneralName x)
+CODE:
+	int length = i2d_GENERAL_NAME(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_GENERAL_NAME(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Algorithm	PREFIX = X509_ALGOR_
 
 Crypt::OpenSSL3::X509::Algorithm X509_ALGOR_new(class)
@@ -1865,6 +1931,24 @@ void X509_ALGOR_set_md(Crypt::OpenSSL3::X509::Algorithm alg, Crypt::OpenSSL3::MD
 int X509_ALGOR_cmp(Crypt::OpenSSL3::X509::Algorithm a, Crypt::OpenSSL3::X509::Algorithm b)
 
 bool X509_ALGOR_copy(Crypt::OpenSSL3::X509::Algorithm dest, Crypt::OpenSSL3::X509::Algorithm src)
+
+Crypt::OpenSSL3::X509::Algorithm X509_ALGOR_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_X509_ALGOR(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* X509_ALGOR_encode_der(Crypt::OpenSSL3::X509::Algorithm x)
+CODE:
+	int length = i2d_X509_ALGOR(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_X509_ALGOR(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Attribute	PREFIX = X509_ATTRIBUTE_
@@ -1894,6 +1978,24 @@ PrintRet X509_ATTRIBUTE_count(Crypt::OpenSSL3::X509::Attribute attr)
 Crypt::OpenSSL3::ASN1::Object X509_ATTRIBUTE_get_object(Crypt::OpenSSL3::X509::Attribute attr)
 POSTCALL:
 	RETVAL = ASN1_OBJECT_dup(RETVAL);
+
+Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_X509_ATTRIBUTE(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* X509_ATTRIBUTE_encode_der(Crypt::OpenSSL3::X509::Attribute x)
+CODE:
+	int length = i2d_X509_ATTRIBUTE(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_X509_ATTRIBUTE(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Extension	PREFIX = X509_EXTENSION_
@@ -1928,6 +2030,24 @@ POSTCALL:
 bool X509_EXTENSION_get_critical(Crypt::OpenSSL3::X509::Extension ex)
 
 ASN1_OCTET_STRING* X509_EXTENSION_get_data(Crypt::OpenSSL3::X509::Extension ne)
+
+Crypt::OpenSSL3::X509::Extension X509_EXTENSION_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_X509_EXTENSION(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* X509_EXTENSION_encode_der(Crypt::OpenSSL3::X509::Extension x)
+CODE:
+	int length = i2d_X509_EXTENSION(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_X509_EXTENSION(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::VerifyResult	PREFIX = X509_verify_cert_
@@ -1996,6 +2116,25 @@ C_ARGS: out, nm, indent, flags
 
 unsigned long X509_NAME_hash(Crypt::OpenSSL3::X509::Name x, const char *propq = NULL)
 C_ARGS: x, NULL, propq, NULL
+
+Crypt::OpenSSL3::X509::Name X509_NAME_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_X509_NAME(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* X509_NAME_encode_der(Crypt::OpenSSL3::X509::Name x)
+CODE:
+	int length = i2d_X509_NAME(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_X509_NAME(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Name::Entry	PREFIX = X509_NAME_ENTRY
 
@@ -2155,6 +2294,35 @@ POSTCALL:
 
 bool X509_REQ_write_der(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, x
+
+Crypt::OpenSSL3::X509::Request X509_REQ_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_X509_REQ(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* X509_REQ_encode_der(Crypt::OpenSSL3::X509::Request x)
+CODE:
+	int length = i2d_X509_REQ(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_X509_REQ(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
+SV* X509_REQ_encode_der_tbs(Crypt::OpenSSL3::X509::Request x)
+CODE:
+	int length = i2d_re_X509_REQ_tbs(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_re_X509_REQ_tbs(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 int X509_REQ_get_attr_count(Crypt::OpenSSL3::X509::Request req)
 
@@ -2392,6 +2560,24 @@ POSTCALL:
 
 int PKCS7_write_der(Crypt::OpenSSL3::PKCS7 p7, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, p7
+
+Crypt::OpenSSL3::PKCS7 PKCS7_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_PKCS7(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* PKCS7_encode_der(Crypt::OpenSSL3::PKCS7 x)
+CODE:
+	int length = i2d_PKCS7(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_PKCS7(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 bool PKCS7_add_certificate(Crypt::OpenSSL3::PKCS7 p7, Crypt::OpenSSL3::X509 cert)
 
@@ -3142,6 +3328,24 @@ bool SSL_SESSION_print(Crypt::OpenSSL3::BIO fp, Crypt::OpenSSL3::SSL::Session se
 
 bool SSL_SESSION_print_keylog(Crypt::OpenSSL3::BIO bp, Crypt::OpenSSL3::SSL::Session x)
 
+Crypt::OpenSSL3::SSL::Session SSL_SESSION_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_SSL_SESSION(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* SSL_SESSION_encode_der(Crypt::OpenSSL3::SSL::Session x)
+CODE:
+	int length = i2d_SSL_SESSION(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_SSL_SESSION(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::Request	PREFIX = TS_REQ_
 
@@ -3231,6 +3435,24 @@ POSTCALL:
 bool TS_REQ_write_der(Crypt::OpenSSL3::Timestamp::Request x, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, x
 
+Crypt::OpenSSL3::Timestamp::Request TS_REQ_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_TS_REQ(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* TS_REQ_encode_der(Crypt::OpenSSL3::Timestamp::Request x)
+CODE:
+	int length = i2d_TS_REQ(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_TS_REQ(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::Imprint	PREFIX = TS_MSG_IMPRINT_
 
@@ -3259,6 +3481,24 @@ POSTCALL:
 
 bool TS_MSG_IMPRINT_write_der(Crypt::OpenSSL3::Timestamp::Imprint x, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, x
+
+Crypt::OpenSSL3::Timestamp::Imprint TS_MSG_IMPRINT_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_TS_MSG_IMPRINT(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* TS_MSG_IMPRINT_encode_der(Crypt::OpenSSL3::Timestamp::Imprint x)
+CODE:
+	int length = i2d_TS_MSG_IMPRINT(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_TS_MSG_IMPRINT(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::TokenInfo	PREFIX = TS_TST_INFO_
@@ -3362,6 +3602,24 @@ POSTCALL:
 bool TS_TST_INFO_write_der(Crypt::OpenSSL3::Timestamp::TokenInfo x, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, x
 
+Crypt::OpenSSL3::Timestamp::TokenInfo TS_TST_INFO_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_TS_TST_INFO(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* TS_TST_INFO_encode_der(Crypt::OpenSSL3::Timestamp::TokenInfo x)
+CODE:
+	int length = i2d_TS_TST_INFO(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_TS_TST_INFO(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::Response	PREFIX = TS_RESP_
 
 Crypt::OpenSSL3::Timestamp::Response TS_RESP_new(class)
@@ -3389,6 +3647,25 @@ POSTCALL:
 
 bool TS_RESP_write_der(Crypt::OpenSSL3::Timestamp::Response x, Crypt::OpenSSL3::BIO bio)
 C_ARGS: bio, x
+
+Crypt::OpenSSL3::Timestamp::Response TS_RESP_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_TS_RESP(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* TS_RESP_encode_der(Crypt::OpenSSL3::Timestamp::Response x)
+CODE:
+	int length = i2d_TS_RESP(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_TS_RESP(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::StatusInfo	PREFIX = TS_STATUS_INFO_
 
@@ -4224,6 +4501,42 @@ POSTCALL:
 bool EVP_PKEY_write_der_public_key(Crypt::OpenSSL3::PKey a, Crypt::OpenSSL3::BIO bio)
 INTERFACE: EVP_PKEY_write_der_public_key EVP_PKEY_write_der_private_key
 C_ARGS: bio, a
+
+Crypt::OpenSSL3::PKey EVP_PKEY_decode_der_public_key(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_PUBKEY(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* EVP_PKEY_encode_der_public_key(Crypt::OpenSSL3::PKey x)
+CODE:
+	int length = i2d_PUBKEY(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_PUBKEY(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
+Crypt::OpenSSL3::PKey EVP_PKEY_decode_der_private_key(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_AutoPrivateKey(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* EVP_PKEY_encode_der_private_key(Crypt::OpenSSL3::PKey x)
+CODE:
+	int length = i2d_PrivateKey(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_PrivateKey(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 Crypt::OpenSSL3::NID EVP_PKEY_get_id(Crypt::OpenSSL3::PKey pkey)
 POSTCALL:

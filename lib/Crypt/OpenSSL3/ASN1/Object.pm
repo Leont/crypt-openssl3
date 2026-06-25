@@ -11,6 +11,10 @@ use Crypt::OpenSSL3;
 
 =method cmp
 
+=method decode_der
+
+=method encode_der
+
 =method from_nid
 
 =method from_text

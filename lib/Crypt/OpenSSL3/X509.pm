@@ -31,11 +31,17 @@ use Crypt::OpenSSL3;
 
 =method cmp
 
+=method decode_der
+
 =method delete_ext
 
 =method digest
 
 =method digest_sig
+
+=method encode_der
+
+=method encode_der_tbs
 
 =method get_authority_issuer
 

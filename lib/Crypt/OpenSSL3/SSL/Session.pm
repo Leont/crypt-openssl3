@@ -19,6 +19,10 @@ This is a class containing the current TLS/SSL session details for a connection:
 
 =method write_der
 
+=method decode_der
+
+=method encode_der
+
 =method dup
 
 =method get_alpn_selected

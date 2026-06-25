@@ -13,7 +13,11 @@ use Crypt::OpenSSL3;
 
 =method add_ext
 
+=method decode_der
+
 =method delete_ext
+
+=method encode_der
 
 =method get_cert_req
 

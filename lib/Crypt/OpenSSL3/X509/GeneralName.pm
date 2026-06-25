@@ -13,7 +13,11 @@ use Crypt::OpenSSL3;
 
 =method new_from_x509_name
 
+=method decode_der
+
 =method dup
+
+=method encode_der
 
 =method to_string
 
