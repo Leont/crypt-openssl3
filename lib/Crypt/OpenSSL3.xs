@@ -138,6 +138,26 @@ DUPLICATING_TYPE(BN_CTX, BigNum__Context, BigNum::Context)
 typedef int Crypt__OpenSSL3__NID;
 #define ASN1_OBJECT_dup OBJ_dup
 DUPLICATING_TYPE(ASN1_OBJECT, ASN1__Object, ASN1::Object)
+
+typedef struct {
+	const unsigned char* ptr;
+	const unsigned char* begin;
+	const unsigned char* end;
+} ASN1_DECODER, *Crypt__OpenSSL3__ASN1__Decoder;
+
+static int ASN1_DECODER_dup(pTHX_ MAGIC* mg, CLONE_PARAMS* params) {
+	ASN1_DECODER* buffer = (ASN1_DECODER*)mg->mg_ptr;
+	STRLEN used = buffer->ptr - buffer->begin;
+	STRLEN len;
+	buffer->begin = SvPVbyte(mg->mg_obj, len);
+	buffer->ptr = buffer->begin + used;
+	return 0;
+}
+
+static const MGVTBL Crypt__OpenSSL3__ASN1__Decoder_magic = {
+	.svt_dup = ASN1_DECODER_dup,
+};
+
 DUPLICATING_TYPE(X509, X509, X509)
 COUNTING_TYPE(X509_STORE, X509__Store, X509::Store)
 DUPLICATING_TYPE(X509_NAME, X509__Name, X509::Name)
@@ -238,6 +258,20 @@ SV* S_OBJ_to_text(pTHX_ const ASN1_OBJECT* object, bool no_name) {
 }
 #define OBJ_to_text(object, no_name) S_OBJ_to_text(aTHX_ object, no_name)
 
+SV* S_ASN1_DECODER_new(pTHX_ SV* input) {
+	SV* buffer = newSVsv(input);
+	ASN1_DECODER tmp;
+	STRLEN len;
+	tmp.begin = tmp.ptr = SvPVbyte(buffer, len);
+	tmp.end = tmp.begin + len;
+	SV* result = newSV(0);
+	MAGIC* mg = sv_magicext(newSVrv(result, "Crypt::OpenSSL3::ASN1::Decoder"), buffer, PERL_MAGIC_ext, &Crypt__OpenSSL3__ASN1__Decoder_magic, (const char*)&tmp, sizeof(ASN1_DECODER));
+	mg->mg_flags |= MGf_DUP;
+	return result;
+}
+#define ASN1_DECODER_new(input) S_ASN1_DECODER_new(aTHX_ input)
+#define ASN1_DECODER_get_bytes_left(buffer) (buffer->end - buffer->ptr)
+
 SV* S_ASN1_STRING_to_SV(pTHX_ int type, const ASN1_STRING* x) {
 	const unsigned char* data = ASN1_STRING_get0_data(x);
 	int length = ASN1_STRING_length(x);
@@ -273,8 +307,6 @@ ASN1_INTEGER* S_ASN1_INTEGER_from_SV(pTHX_ SV* value) {
 }
 #define ASN1_INTEGER_from_SV(value) S_ASN1_INTEGER_from_SV(aTHX_ value)
 
-#define GENERAL_NAME_type(gn) (gn->type)
-
 #define X509_read_der d2i_X509_bio
 #define X509_write_der i2d_X509_bio
 #define X509_read_pem PEM_read_bio_X509
@@ -297,6 +329,7 @@ ASN1_INTEGER* S_ASN1_INTEGER_from_SV(pTHX_ SV* value) {
 #define X509_NAME_hash X509_NAME_hash_ex
 #define X509_NAME_print X509_NAME_print_ex
 #define GENERAL_NAME_new_from_x509_name GENERAL_NAME_set1_X509_NAME
+#define GENERAL_NAME_type(gn) (gn->type)
 #define X509_STORE_load_file X509_STORE_load_file_ex
 #define X509_STORE_load_store X509_STORE_load_store_ex
 #define X509_ALGOR_get X509_ALGOR_get0
@@ -814,6 +847,8 @@ uint64_t	T_UV
 Success T_SUCCESS
 PrintRet T_PRINT
 
+ASN1_DECODER* T_ASN1_DECODER
+
 ASN1_OCTET_STRING* T_ASN1_STRING
 ASN1_BIT_STRING* T_ASN1_STRING
 ASN1_UTF8STRING* T_ASN1_STRING
@@ -847,6 +882,7 @@ Crypt::OpenSSL3::Error T_INTOBJ
 Crypt::OpenSSL3::BigNum T_MAGICEXT
 Crypt::OpenSSL3::BigNum::Context T_MAGICEXT
 
+Crypt::OpenSSL3::ASN1::Decoder	T_MAGICEXT
 Crypt::OpenSSL3::ASN1::Object	T_MAGICEXT
 
 Crypt::OpenSSL3::X509	T_MAGICEXT
@@ -911,9 +947,23 @@ T_CTX_PARAMS
 	const OSSL_PARAM* settable = ${ \($type =~ s/ CTX_PARAMS \( (\w+) \) /$1_settable_ctx_params(type)/xr) };
 	$var = params_for(settable, $arg);
 
+T_ASN1_DECODER
+	if (SvROK($arg)) {
+		MAGIC* magic = mg_findext(SvRV($arg), PERL_MAGIC_ext, &Crypt__OpenSSL3__ASN1__Decoder_magic);
+		if (magic)
+			$var = (ASN1_DECODER*)magic->mg_ptr;
+		else
+			croak("%s object is lacking magic", "$ntype");
+	} else {
+		$var = safecalloc(1, sizeof(ASN1_DECODER));
+		SAVEFREEPV($var);
+		size_t len;
+		$var->ptr = $var->begin = (unsigned char*)SvPVbyte($arg, len);
+		$var->end = $var->begin + len;
+	}
+
 T_ASN1_STRING
 	$var = ASN1_STRING_from_SV(V_${ \($type =~ s/ ^ (?:const\s+)? (\w+) \s* \* $ /$1/xr) }, $arg);
-
 T_ASN1_INTEGER
 	$var = ASN1_INTEGER_from_SV($arg);
 T_ASN1_TIME
@@ -1358,6 +1408,14 @@ BOOT:
 	CONSTANT2(V_ASN1_, UNIVERSALSTRING);
 	CONSTANT2(V_ASN1_, BMPSTRING);
 }
+
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::ASN1::Decoder	PREFIX = ASN1_DECODER_
+
+SV* ASN1_DECODER_new(class, SV* input)
+C_ARGS: input
+
+size_t ASN1_DECODER_get_bytes_left(Crypt::OpenSSL3::ASN1::Decoder buffer)
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::ASN1::Object	PREFIX = OBJ_
