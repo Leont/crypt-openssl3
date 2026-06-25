@@ -593,7 +593,8 @@ static int EVP_PKEY_verify_init_ex2(EVP_PKEY_CTX *ctx, EVP_SIGNATURE *algo, cons
 	if (SvROK(arg) && SvTYPE(SvRV(arg)) == SVt_PVAV) {\
 		for (int i = 0; i < av_count((AV*)SvRV(arg)); ++i) {\
 			TYPE* value = get_ ## TYPE(aTHX_ *av_fetch((AV*)SvRV(arg), i, FALSE));\
-			sk_ ## TYPE ## _push(var, value);\
+			if (value)\
+				sk_ ## TYPE ## _push(var, value);\
 		}\
 	}
 
