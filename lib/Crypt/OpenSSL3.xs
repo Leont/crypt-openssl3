@@ -571,7 +571,7 @@ static int EVP_PKEY_verify_init_ex2(EVP_PKEY_CTX *ctx, EVP_SIGNATURE *algo, cons
 		int num = sk_ ## TYPE ## _num(stack);\
 		EXTEND(SP, num);\
 		for (int i = 0; i < num; ++i) {\
-			TYPE* value = sk_ ## TYPE ## _delete(stack, i);\
+			TYPE* value = sk_ ## TYPE ## _delete(stack, 0);\
 			mPUSHs(make_ ## TYPE(aTHX_ value));\
 		}\
 		sk_ ## TYPE ## _free(stack);\
