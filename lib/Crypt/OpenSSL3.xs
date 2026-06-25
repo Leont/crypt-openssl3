@@ -746,6 +746,8 @@ static ASN1_INTEGER* TS_RESP_CTX_serial_callback(struct TS_resp_ctx* ctx, void* 
 	int ret = call_sv(callback, G_SCALAR | G_EVAL);
 	if (ret != 1) {
 		TS_RESP_CTX_set_status_info(ctx, TS_STATUS_REJECTION, "Error during serial number generation");
+		FREETMPS;
+		LEAVE;
 		return NULL;
 	}
 	SV* returnee = POPs;
@@ -767,11 +769,15 @@ static int TS_RESP_CTX_time_callback(struct TS_resp_ctx* ctx, void* data, long *
 	if (ret != 1 && ret != 2) {
 		TS_RESP_CTX_set_status_info(ctx, TS_STATUS_REJECTION, "Time is not available");
 		TS_RESP_CTX_add_failure_info(ctx, TS_INFO_TIME_NOT_AVAILABLE);
+		FREETMPS;
+		LEAVE;
 		return 0;
 	}
 
 	*usec = ret == 2 ? POPi : 0;
 	*sec = POPi;
+	FREETMPS;
+	LEAVE;
 	return 1;
 }
 
