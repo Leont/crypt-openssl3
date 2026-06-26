@@ -1297,7 +1297,8 @@ POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
 
-bool BN_print(Crypt::OpenSSL3::BIO fp, Crypt::OpenSSL3::BigNum a)
+bool BN_print(Crypt::OpenSSL3::BigNum a, Crypt::OpenSSL3::BIO fp)
+C_ARGS: fp, a
 
 
 NO_OUTPUT int BN_bn2mpi(Crypt::OpenSSL3::BigNum a, OUTLIST SV* out)
@@ -2113,7 +2114,7 @@ bool X509_NAME_add_entry(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::X509
 
 Crypt::OpenSSL3::X509::Name::Entry X509_NAME_delete_entry(Crypt::OpenSSL3::X509::Name name, int loc)
 
-int X509_NAME_print(Crypt::OpenSSL3::X509::Name nm, Crypt::OpenSSL3::BIO out, int indent, unsigned long flags)
+int X509_NAME_print(Crypt::OpenSSL3::X509::Name nm, Crypt::OpenSSL3::BIO out, int indent = 0, unsigned long flags = 0)
 C_ARGS: out, nm, indent, flags
 
 unsigned long X509_NAME_hash(Crypt::OpenSSL3::X509::Name x, const char *propq = NULL)
@@ -3358,9 +3359,11 @@ POSTCALL:
 
 unsigned int SSL_SESSION_get_compress_id(Crypt::OpenSSL3::SSL::Session s)
 
-bool SSL_SESSION_print(Crypt::OpenSSL3::BIO fp, Crypt::OpenSSL3::SSL::Session ses)
+bool SSL_SESSION_print(Crypt::OpenSSL3::SSL::Session ses, Crypt::OpenSSL3::BIO fp)
+C_ARGS: fp, ses
 
-bool SSL_SESSION_print_keylog(Crypt::OpenSSL3::BIO bp, Crypt::OpenSSL3::SSL::Session x)
+bool SSL_SESSION_print_keylog(Crypt::OpenSSL3::SSL::Session ses, Crypt::OpenSSL3::BIO bp)
+C_ARGS: bp, ses
 
 Crypt::OpenSSL3::SSL::Session SSL_SESSION_decode_der(class, ASN1_DECODER* buffer)
 CODE:
@@ -4670,13 +4673,13 @@ bool EVP_PKEY_set_utf8_string_param(Crypt::OpenSSL3::PKey pkey, const char *key_
 
 bool EVP_PKEY_set_octet_string_param(Crypt::OpenSSL3::PKey pkey, const char *key_name, const unsigned char *buf, size_t length(buf))
 
-Success EVP_PKEY_print_public(Crypt::OpenSSL3::BIO out, Crypt::OpenSSL3::PKey pkey, int indent)
+Success EVP_PKEY_print_public(Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::BIO out, int indent = 0)
 C_ARGS: out, pkey, indent, NULL
 
-Success EVP_PKEY_print_private(Crypt::OpenSSL3::BIO out, Crypt::OpenSSL3::PKey pkey, int indent)
+Success EVP_PKEY_print_private(Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::BIO out, int indent = 0)
 C_ARGS: out, pkey, indent, NULL
 
-Success EVP_PKEY_print_params(Crypt::OpenSSL3::BIO out, Crypt::OpenSSL3::PKey pkey, int indent)
+Success EVP_PKEY_print_params(Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::BIO out, int indent = 0)
 C_ARGS: out, pkey, indent, NULL
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PKey::Context	PREFIX = EVP_PKEY_CTX_
