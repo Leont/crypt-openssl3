@@ -18,6 +18,10 @@ use warnings;
 
 =method add_attr_by_txt
 
+=method add_extensions
+
+=method add_extensions_nid
+
 =method check_private_key
 
 =method decode_der
@@ -41,6 +45,8 @@ use warnings;
 =method get_attr_by_OBJ
 
 =method get_attr_count
+
+=method get_extensions
 
 =method get_distinguishing_id
 
