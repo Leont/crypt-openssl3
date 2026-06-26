@@ -13,6 +13,10 @@ use Crypt::OpenSSL3;
 
 =method new_from_base64
 
+=method decode
+
+=method encode
+
 =method get_extensions
 
 =method get_log_entry_type
@@ -30,6 +34,8 @@ use Crypt::OpenSSL3;
 =method get_validation_status
 
 =method get_version
+
+=method print
 
 =method set_extensions
 

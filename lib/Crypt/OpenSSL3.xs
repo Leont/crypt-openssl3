@@ -175,7 +175,7 @@ typedef long Crypt__OpenSSL3__X509__VerifyResult;
 DUPLICATING_TYPE(CTLOG_STORE, X509__Transparency__Log__Store, X509::Transparency::Log::Store)
 #define CT_POLICY_EVAL_CTX_dup(s) NULL
 DUPLICATING_TYPE(CT_POLICY_EVAL_CTX, X509__Transparency__Evaluator, X509::Transparency::Evaluator)
-static SCT* S_SCT_dup(pTHX_ const SCT* input) {
+static SCT* SCT_dup(const SCT* input) {
 	unsigned char* serialized = NULL;
 	int size = i2o_SCT(input, &serialized);
 	if (size < 0)
@@ -185,7 +185,6 @@ static SCT* S_SCT_dup(pTHX_ const SCT* input) {
 	OPENSSL_free(serialized);
 	return output;
 }
-#define SCT_dup(s) S_SCT_dup(aTHX_ s)
 DUPLICATING_TYPE(SCT, X509__Transparency__Timestamp, X509::Transparency::Timestamp)
 DUPLICATING_TYPE(PKCS7, PKCS7, PKCS7)
 
@@ -2521,6 +2520,25 @@ Success SCT_validate(Crypt::OpenSSL3::X509::Transparency::Timestamp sct, Crypt::
 
 int SCT_get_validation_status(Crypt::OpenSSL3::X509::Transparency::Timestamp sct)
 
+void SCT_print(Crypt::OpenSSL3::X509::Transparency::Timestamp sct, Crypt::OpenSSL3::BIO out, int indent, Crypt::OpenSSL3::X509::Transparency::Log::Store logs)
+
+Crypt::OpenSSL3::X509::Transparency::Timestamp SCT_decode(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = o2i_SCT(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* SCT_encode(Crypt::OpenSSL3::X509::Transparency::Timestamp sct)
+CODE:
+	int length = i2o_SCT(sct, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2o_SCT(sct, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PKCS7	PREFIX = PKCS7_
 
