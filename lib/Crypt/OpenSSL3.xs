@@ -2198,6 +2198,8 @@ Crypt::OpenSSL3::X509::Store::Context X509_STORE_CTX_new(const char *propq = NUL
 C_ARGS: NULL, propq
 
 bool X509_STORE_CTX_init(Crypt::OpenSSL3::X509::Store::Context ctx, Crypt::OpenSSL3::X509::Store trust_store, Crypt::OpenSSL3::X509 target, STACK_OF(X509)* untrusted = NULL)
+POSTCALL:
+	sk_X509_free(untrusted);
 
 #if OPENSSL_VERSION_PREREQ(3, 2)
 
@@ -2345,6 +2347,9 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Attribute X509_REQ_delete_attr(Crypt::OpenSSL3::X509::Request req, int loc)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool X509_REQ_add_attr(Crypt::OpenSSL3::X509::Request req, Crypt::OpenSSL3::X509::Attribute attr)
 
@@ -3577,11 +3582,13 @@ bool TS_TST_INFO_set_time(Crypt::OpenSSL3::Timestamp::TokenInfo a, const ASN1_GE
 const ASN1_GENERALIZEDTIME* TS_TST_INFO_get_time(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 
 bool TS_TST_INFO_set_accuracy(Crypt::OpenSSL3::Timestamp::TokenInfo a, Crypt::OpenSSL3::Timestamp::Accuracy accuracy)
-C_ARGS: a, TS_ACCURACY_dup(accuracy)
 
 Crypt::OpenSSL3::Timestamp::Accuracy TS_TST_INFO_get_accuracy(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 POSTCALL:
-	RETVAL = TS_ACCURACY_dup(RETVAL);
+	if (RETVAL)
+		RETVAL = TS_ACCURACY_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 bool TS_TST_INFO_set_ordering(Crypt::OpenSSL3::Timestamp::TokenInfo a, int ordering)
 
@@ -3668,11 +3675,17 @@ Crypt::OpenSSL3::Timestamp::StatusInfo TS_RESP_get_status_info(Crypt::OpenSSL3::
 
 Crypt::OpenSSL3::Timestamp::TokenInfo TS_RESP_get_tst_info(Crypt::OpenSSL3::Timestamp::Response a)
 POSTCALL:
-	RETVAL = TS_TST_INFO_dup(RETVAL);
+	if (RETVAL)
+		RETVAL = TS_TST_INFO_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::PKCS7 TS_RESP_get_token(Crypt::OpenSSL3::Timestamp::Response a)
 POSTCALL:
-	RETVAL = PKCS7_dup(RETVAL);
+	if (RETVAL)
+		RETVAL = PKCS7_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 PrintRet TS_RESP_print(Crypt::OpenSSL3::Timestamp::Response a, Crypt::OpenSSL3::BIO bio)
 
@@ -3759,6 +3772,8 @@ int TS_RESP_CTX_set_ess_cert_id_digest(Crypt::OpenSSL3::Timestamp::Responder ctx
 int TS_RESP_CTX_set_def_policy(Crypt::OpenSSL3::Timestamp::Responder ctx, Crypt::OpenSSL3::ASN1::Object def_policy)
 
 int TS_RESP_CTX_set_certs(Crypt::OpenSSL3::Timestamp::Responder ctx, STACK_OF(X509) *certs)
+POSTCALL:
+	sk_X509_free(certs);
 
 int TS_RESP_CTX_add_policy(Crypt::OpenSSL3::Timestamp::Responder ctx, Crypt::OpenSSL3::ASN1::Object policy)
 
@@ -3785,10 +3800,19 @@ int TS_RESP_CTX_set_status_info_cond(Crypt::OpenSSL3::Timestamp::Responder ctx, 
 int TS_RESP_CTX_add_failure_info(Crypt::OpenSSL3::Timestamp::Responder ctx, int failure)
 
 Crypt::OpenSSL3::Timestamp::Request TS_RESP_CTX_get_request(Crypt::OpenSSL3::Timestamp::Responder ctx)
+POSTCALL:
+	if (RETVAL)
+		RETVAL = TS_REQ_dup(RETVAL);
 
 Crypt::OpenSSL3::Timestamp::TokenInfo TS_RESP_CTX_get_tst_info(Crypt::OpenSSL3::Timestamp::Responder ctx)
+POSTCALL:
+	if (RETVAL)
+		RETVAL = TS_TST_INFO_dup(RETVAL);
 
 Crypt::OpenSSL3::Timestamp::Response TS_RESP_CTX_create_response(Crypt::OpenSSL3::Timestamp::Responder ctx, Crypt::OpenSSL3::BIO req_bio)
+POSTCALL:
+	if (RETVAL)
+		RETVAL = TS_RESP_dup(RETVAL);
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::Verifier	PREFIX = TS_VERIFY_CTX_
