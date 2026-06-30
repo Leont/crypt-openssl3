@@ -13,6 +13,8 @@ use Crypt::OpenSSL3;
 
 =method add_cert
 
+=method get_all_certs
+
 =method load_file
 
 =method load_locations

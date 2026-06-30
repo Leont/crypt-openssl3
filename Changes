@@ -2,6 +2,7 @@ Revision history for Crypt-OpenSSL3
 
 {{$NEXT}}
           - Add support for decoding der from/to strings.
+          - Add get_all_certs to X509::Store
 
 0.009     2026-06-25 02:52:08+02:00 Europe/Brussels
           - [BREAKING] Remove ASN1 value classes

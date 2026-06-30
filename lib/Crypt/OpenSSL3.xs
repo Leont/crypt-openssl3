@@ -2191,6 +2191,11 @@ bool X509_STORE_load_path(Crypt::OpenSSL3::X509::Store xs, const char *dir)
 bool X509_STORE_load_store(Crypt::OpenSSL3::X509::Store xs, const char *uri, const char *propq = NULL)
 C_ARGS: xs, uri, NULL, propq
 
+void X509_STORE_get_all_certs(Crypt::OpenSSL3::X509::Store xs)
+PPCODE:
+	STACK_OF(X509)* stack = X509_STORE_get1_all_certs(xs);
+	STACK_TO_STACK(X509, stack);
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Store::Context	PREFIX = X509_STORE_CTX_
 
