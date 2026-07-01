@@ -4791,8 +4791,11 @@ CODE:
 	if (EVP_PKEY_encapsulate(ctx, wrapped_ptr, &wrapped_length, gen_ptr, &gen_length)) {
 		set_buffer_length(wrapped_key, wrapped_length);
 		set_buffer_length(gen_key, gen_length);
-	} else
+	} else {
+		SvREFCNT_dec(wrapped_key);
+		SvREFCNT_dec(gen_key);
 		XSRETURN_EMPTY;
+	}
 
 Success EVP_PKEY_decapsulate_init(Crypt::OpenSSL3::PKey::Context ctx)
 C_ARGS: ctx, NULL
@@ -4989,8 +4992,10 @@ CODE:
 	unsigned char* pub = make_buffer(&RETVAL, pub_len);
 	if (OSSL_HPKE_keygen(*suite, pub, &pub_len, &priv, NULL, 0, NULL, propq))
 		set_buffer_length(RETVAL, pub_len);
-	else
+	else {
+		SvREFCNT_dec(RETVAL);
 		XSRETURN_EMPTY;
+	}
 OUTPUT: RETVAL
 
 SV* OSSL_HPKE_suite(Crypt::OpenSSL3::HPKE suite)
@@ -5015,8 +5020,11 @@ CODE:
 		set_buffer_length(enc, enc_length);
 		set_buffer_length(ct, ct_length);
 	}
-	else
+	else {
+		SvREFCNT_dec(enc);
+		SvREFCNT_dec(ct);
 		XSRETURN_EMPTY;
+	}
 
 #endif
 
