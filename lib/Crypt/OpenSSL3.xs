@@ -135,6 +135,23 @@ DUPLICATING_TYPE(BN, BigNum, BigNum);
 #define BN_CTX_dup(old) BN_CTX_new()
 DUPLICATING_TYPE(BN_CTX, BigNum__Context, BigNum::Context)
 
+ASN1_TYPE* ASN1_TYPE_dup(ASN1_TYPE* a) {
+	if (!a)
+		return NULL;
+
+	int type = ASN1_TYPE_get(a);
+	ASN1_TYPE* result = ASN1_TYPE_new();
+	void* value;
+	if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN)
+		ASN1_TYPE_set(result, type, a->value.ptr);
+	else if (type == V_ASN1_OBJECT)
+		ASN1_TYPE_set(result, type, OBJ_dup(a->value.object));
+	else
+		ASN1_TYPE_set(result, type, ASN1_STRING_dup(a->value.ia5string));
+
+	return result;
+}
+DUPLICATING_TYPE(ASN1_TYPE, ASN1__Value, ASN1::Value)
 typedef int Crypt__OpenSSL3__NID;
 #define ASN1_OBJECT_dup OBJ_dup
 DUPLICATING_TYPE(ASN1_OBJECT, ASN1__Object, ASN1::Object)
@@ -305,6 +322,27 @@ ASN1_INTEGER* S_ASN1_INTEGER_from_SV(pTHX_ SV* value) {
 	}
 }
 #define ASN1_INTEGER_from_SV(value) S_ASN1_INTEGER_from_SV(aTHX_ value)
+
+#define ASN1_TYPE_get_type ASN1_TYPE_get
+SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
+	int type = ASN1_TYPE_get(a);
+	if (type == V_ASN1_NULL)
+		return &PL_sv_undef;
+	else if (type == V_ASN1_BOOLEAN)
+		return boolSV(a->value.boolean);
+	else if (type == V_ASN1_OBJECT)
+		return make_ASN1_OBJECT(aTHX_ ASN1_OBJECT_dup(a->value.object));
+	else if (type == V_ASN1_INTEGER || type == V_ASN1_ENUMERATED)
+		return ASN1_INTEGER_to_SV(a->value.integer);
+	else if (type == V_ASN1_SEQUENCE || type == V_ASN1_SET) {
+		SV* internal = ASN1_STRING_to_SV(type, a->value.asn1_string);
+		SV* result = ASN1_DECODER_new(internal);
+		SvREFCNT_dec(internal);
+		return result;
+	} else
+		return ASN1_STRING_to_SV(type, a->value.asn1_string);
+}
+#define ASN1_TYPE_get_value(a) S_ASN1_TYPE_get_value(aTHX_ a)
 
 #define X509_read_der d2i_X509_bio
 #define X509_write_der i2d_X509_bio
@@ -882,6 +920,7 @@ Crypt::OpenSSL3::BigNum T_MAGICEXT
 Crypt::OpenSSL3::BigNum::Context T_MAGICEXT
 
 Crypt::OpenSSL3::ASN1::Decoder	T_MAGICEXT
+Crypt::OpenSSL3::ASN1::Value	T_MAGICEXT
 Crypt::OpenSSL3::ASN1::Object	T_MAGICEXT
 
 Crypt::OpenSSL3::X509	T_MAGICEXT
@@ -1419,6 +1458,50 @@ C_ARGS: input
 size_t ASN1_DECODER_get_bytes_left(Crypt::OpenSSL3::ASN1::Decoder buffer)
 
 
+MODULE = Crypt::OpenSSL3   PACKAGE = Crypt::OpenSSL3::ASN1::Value   PREFIX = ASN1_TYPE_
+
+int ASN1_TYPE_get_type(Crypt::OpenSSL3::ASN1::Value a)
+
+SV* ASN1_TYPE_get_value(Crypt::OpenSSL3::ASN1::Value a)
+
+bool ASN1_TYPE_set(Crypt::OpenSSL3::ASN1::Value a, int type, SV* value)
+CODE:
+	void* converted;
+	if (type == V_ASN1_NULL)
+		converted = NULL;
+	else if (type == V_ASN1_BOOLEAN)
+		converted = SvTRUE(value) ? (void*)0xff : 0;
+	else if (type == V_ASN1_OBJECT)
+		converted = ASN1_OBJECT_dup(get_ASN1_OBJECT(aTHX_ value));
+	else if (type == V_ASN1_INTEGER || type == V_ASN1_ENUMERATED)
+		converted = ASN1_INTEGER_from_SV(value);
+	else
+		converted = ASN1_STRING_from_SV(type, value);
+
+	RETVAL = converted || type == V_ASN1_NULL || type == V_ASN1_BOOLEAN;
+	if (RETVAL)
+		ASN1_TYPE_set(a, type, converted);
+OUTPUT: RETVAL
+
+Crypt::OpenSSL3::ASN1::Value ASN1_TYPE_decode_der(class, ASN1_DECODER* buffer)
+CODE:
+	RETVAL = d2i_ASN1_TYPE(NULL, &buffer->ptr, buffer->end - buffer->ptr);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+SV* ASN1_TYPE_encode_der(Crypt::OpenSSL3::ASN1::Value x)
+CODE:
+	int length = i2d_ASN1_TYPE(x, NULL);
+	if (length > 0) {
+		unsigned char* ptr = make_buffer(&RETVAL, length);
+		i2d_ASN1_TYPE(x, &ptr);
+		set_buffer_length(RETVAL, length);
+	} else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::ASN1::Object	PREFIX = OBJ_
 
 Crypt::OpenSSL3::ASN1::Object OBJ_from_text(class, const char *s, bool no_name = FALSE)
@@ -1843,11 +1926,9 @@ int GENERAL_NAME_type(Crypt::OpenSSL3::X509::GeneralName gn)
 SV* GENERAL_NAME_to_string(Crypt::OpenSSL3::X509::GeneralName gn)
 CODE:
 	switch (gn->type) {
-		case GEN_OTHERNAME: {
-			ASN1_UTF8STRING* str = gn->d.otherName->value->value.utf8string;
-			RETVAL = ASN1_STRING_to_SV(V_ASN1_UTF8STRING, str);
+		case GEN_OTHERNAME:
+			RETVAL = ASN1_TYPE_get_value(gn->d.otherName->value);
 			break;
-		}
 		case GEN_EMAIL:
 		case GEN_DNS:
 		case GEN_X400:
@@ -1873,11 +1954,9 @@ OUTPUT: RETVAL
 SV* GENERAL_NAME_to_value(Crypt::OpenSSL3::X509::GeneralName gn)
 CODE:
 	switch (gn->type) {
-		case GEN_OTHERNAME: {
-			ASN1_UTF8STRING* str = gn->d.otherName->value->value.utf8string;
-			RETVAL = ASN1_STRING_to_SV(gn->d.otherName->value->type, str);
+		case GEN_OTHERNAME:
+			RETVAL = make_ASN1_TYPE(aTHX_ ASN1_TYPE_dup(gn->d.otherName->value));
 			break;
-		}
 		case GEN_EMAIL:
 		case GEN_DNS:
 		case GEN_X400:
@@ -1886,7 +1965,7 @@ CODE:
 			RETVAL = ASN1_STRING_to_SV(V_ASN1_OCTET_STRING, gn->d.rfc822Name);
 			break;
 		case GEN_RID:
-			RETVAL = make_ASN1_OBJECT(aTHX_ gn->d.registeredID);
+			RETVAL = make_ASN1_OBJECT(aTHX_ ASN1_OBJECT_dup(gn->d.registeredID));
 			break;
 		case GEN_DIRNAME:
 			RETVAL = make_X509_NAME(aTHX_ X509_NAME_dup(gn->d.directoryName));
