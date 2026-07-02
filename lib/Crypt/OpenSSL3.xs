@@ -4660,7 +4660,7 @@ int EVP_PKEY_get_ec_point_conv_form(Crypt::OpenSSL3::PKey pkey)
 NO_OUTPUT int EVP_PKEY_get_group_name(Crypt::OpenSSL3::PKey pkey, OUTLIST SV* name, size_t size = 32)
 INIT:
 	char* ptr = (char*)make_buffer(&name, size);
-C_ARGS: pkey, ptr, size + 1, &size
+C_ARGS: pkey, ptr, size, &size
 POSTCALL:
 	if (RETVAL)
 		set_buffer_length(name, size);
