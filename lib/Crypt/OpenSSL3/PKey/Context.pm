@@ -54,11 +54,19 @@ use Crypt::OpenSSL3;
 
 =method encrypt_init
 
+=method fromdata
+
+=method fromdata_init
+
 =method generate
 
 =method get_algor
 
 =method get_param
+
+=method get_peerkey
+
+=method get_pkey
 
 =method is_a
 

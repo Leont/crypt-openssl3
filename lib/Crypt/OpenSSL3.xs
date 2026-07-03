@@ -604,6 +604,8 @@ SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
 #define EVP_PKEY_decrypt_init EVP_PKEY_decrypt_init_ex
 #define EVP_PKEY_derive_init EVP_PKEY_derive_init_ex
 #define EVP_PKEY_derive_set_peer EVP_PKEY_derive_set_peer_ex
+#define EVP_PKEY_CTX_get_pkey EVP_PKEY_CTX_get0_pkey
+#define EVP_PKEY_CTX_get_peerkey EVP_PKEY_CTX_get0_peerkey
 
 #if !OPENSSL_VERSION_PREREQ(3, 4)
 static int EVP_PKEY_sign_init_ex2(EVP_PKEY_CTX *ctx, EVP_SIGNATURE *algo, const OSSL_PARAM params[]) {
@@ -883,6 +885,7 @@ uint32_t	T_UV
 uint64_t	T_UV
 Success T_SUCCESS
 PrintRet T_PRINT
+HV*	T_HVREF_REFCOUNT_FIXED
 
 ASN1_DECODER* T_ASN1_DECODER
 
@@ -966,6 +969,7 @@ Crypt::OpenSSL3::NID T_INTOBJ
 Crypt::OpenSSL3::HPKE T_MAGICBUF
 Crypt::OpenSSL3::HPKE::Context T_MAGICEXT
 
+OSSL_PARAM* T_OSSL_PARAMS
 PARAMS(EVP_RAND_CTX) T_PARAMS
 PARAMS(EVP_CIPHER_CTX) T_PARAMS
 CTX_PARAMS(EVP_CIPHER) T_CTX_PARAMS
@@ -1014,6 +1018,15 @@ T_STACK
 	STACK_FROM_ARRAY(${ \( $type =~ s/ STACK_OF \( (\w+) \) \s* \* /$1/xr) }, $var, $arg);
 
 OUTPUT
+T_OSSL_PARAMS
+	{
+		HV* hash = newHV();
+		for (OSSL_PARAM* current = $var; current->key; ++current) {
+			SV* value = make_param_scalar(current);
+			hv_store(hash, current->key, strlen(current->key), value, 0);
+		}
+		$arg = newRV_noinc((SV*)hash);
+	}
 T_ASN1_STRING
 	$arg = ASN1_STRING_to_SV(V_${ \($type =~ s/ ^ (?:const\s+)? (\w+) \s* \* $ /$1/xr) }, $var);
 T_ASN1_INTEGER
@@ -4563,6 +4576,14 @@ PPCODE:
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PKey	PREFIX = EVP_PKEY_
 
+BOOT:
+{
+	HV* stash = gv_stashpvs("Crypt::OpenSSL3::PKey", GV_ADD | GV_ADDMULTI);
+	CONSTANT2(EVP_PKEY_, KEY_PARAMETERS);
+	CONSTANT2(EVP_PKEY_, PUBLIC_KEY);
+	CONSTANT2(EVP_PKEY_, KEYPAIR);
+}
+
 Crypt::OpenSSL3::PKey EVP_PKEY_new(classname)
 C_ARGS:
 
@@ -4790,6 +4811,14 @@ C_ARGS: out, pkey, indent, NULL
 Success EVP_PKEY_print_params(Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::BIO out, int indent = 0)
 C_ARGS: out, pkey, indent, NULL
 
+NO_OUTPUT int EVP_PKEY_todata(Crypt::OpenSSL3::PKey pkey, int selection, OUTLIST OSSL_PARAM* param)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+CLEANUP:
+	OSSL_PARAM_free(param);
+
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PKey::Context	PREFIX = EVP_PKEY_CTX_
 
 
@@ -4841,8 +4870,24 @@ POSTCALL:
 bool EVP_PKEY_CTX_set_signature(Crypt::OpenSSL3::PKey::Context pctx, const unsigned char *sig, size_t length(sig))
 #endif
 
+Crypt::OpenSSL3::PKey EVP_PKEY_CTX_get_pkey(Crypt::OpenSSL3::PKey::Context ctx)
+INTERFACE: EVP_PKEY_CTX_get_pkey EVP_PKEY_CTX_get_peerkey
+POSTCALL:
+	if (RETVAL)
+		EVP_PKEY_up_ref(RETVAL);
+	else
+		XSRETURN_UNDEF;
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PKey::Context	PREFIX = EVP_PKEY_
+
+bool EVP_PKEY_fromdata_init(Crypt::OpenSSL3::PKey::Context ctx)
+
+NO_OUTPUT bool EVP_PKEY_fromdata(Crypt::OpenSSL3::PKey::Context ctx, OUTLIST Crypt::OpenSSL3::PKey ppkey, int selection, SV* params)
+C_ARGS: ctx, &ppkey, selection, params_for(EVP_PKEY_fromdata_settable(ctx, selection), params)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Success EVP_PKEY_keygen_init(Crypt::OpenSSL3::PKey::Context ctx)
 

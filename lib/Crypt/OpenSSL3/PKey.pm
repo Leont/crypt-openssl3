@@ -146,6 +146,20 @@ A C<PKey> can be any kind of asymmetric key. This is a fat interface: no single 
 
 =method set_utf8_string_param
 
+=method todata
+
 =method type
 
 =method type_names_list_all
+
+=head1 CONSTANTS
+
+=over 4
+
+=item * KEYPAIR
+
+=item * KEY_PARAMETERS
+
+=item * PUBLIC_KEY
+
+=back
