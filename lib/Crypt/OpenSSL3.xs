@@ -2347,7 +2347,8 @@ bool X509_STORE_CTX_set_trust(Crypt::OpenSSL3::X509::Store::Context ctx, int tru
 
 int X509_STORE_CTX_purpose_inherit(Crypt::OpenSSL3::X509::Store::Context ctx, int def_purpose, int purpose, int trust)
 
-void X509_STORE_CTX_set_time(Crypt::OpenSSL3::X509::Store::Context ctx, unsigned long flags, time_t t)
+void X509_STORE_CTX_set_time(Crypt::OpenSSL3::X509::Store::Context ctx, time_t t, unsigned long flags = 0)
+C_ARGS: ctx, flags, t
 
 int X509_STORE_CTX_verify(Crypt::OpenSSL3::X509::Store::Context ctx)
 
