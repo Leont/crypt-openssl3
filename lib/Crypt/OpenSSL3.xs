@@ -299,8 +299,10 @@ SV* S_ASN1_DECODER_new(pTHX_ SV* input) {
 SV* S_ASN1_STRING_to_SV(pTHX_ int type, const ASN1_STRING* x) {
 	const unsigned char* data = ASN1_STRING_get0_data(x);
 	int length = ASN1_STRING_length(x);
-	int flags = type == V_ASN1_UTF8STRING ? SVf_UTF8 : 0;
-	return newSVpvn_flags((const char*)data, length, flags);
+	SV* result = newSVpvn((const char*)data, length);
+	if (type == V_ASN1_UTF8STRING)
+		sv_utf8_decode(result);
+	return result;
 }
 #define ASN1_STRING_to_SV(type, x) S_ASN1_STRING_to_SV(aTHX_ type, x)
 #define ASN1_STRING_get_data(x) ASN1_STRING_to_SV(ASN1_STRING_type(x), x)
