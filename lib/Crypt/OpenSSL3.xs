@@ -186,6 +186,12 @@ DUPLICATING_TYPE(X509_ATTRIBUTE, X509__Attribute, X509::Attribute)
 SIMPLE_TYPE(X509_VERIFY_PARAM, X509__VerifyParam, X509::VerifyParam, )
 #define X509_STORE_CTX_dup(ctx) NULL
 DUPLICATING_TYPE(X509_STORE_CTX, X509__Store__Context, X509::Store::Context)
+EDIPARTYNAME* EDIPARTYNAME_dup(EDIPARTYNAME* orig) {
+	EDIPARTYNAME* result = EDIPARTYNAME_new();
+	result->nameAssigner = ASN1_STRING_dup(orig->nameAssigner);
+	result->partyName = ASN1_STRING_dup(orig->partyName);
+}
+DUPLICATING_TYPE(EDIPARTYNAME, X509__EDIPartyName, X509::EDIPartyName)
 DUPLICATING_TYPE(GENERAL_NAME, X509__GeneralName, X509::GeneralName)
 typedef long Crypt__OpenSSL3__X509__VerifyResult;
 #define CTLOG_STORE_dup(s) NULL
@@ -367,6 +373,19 @@ SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
 #undef X509_NAME_hash
 #define X509_NAME_hash X509_NAME_hash_ex
 #define X509_NAME_print X509_NAME_print_ex
+#define EDIPARTYNAME_get_name_assigner(edi) edi->nameAssigner
+#define EDIPARTYNAME_get_party_name(edi) edi->partyName
+SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
+	SV* result = ASN1_STRING_to_SV(V_ASN1_OCTET_STRING, edi->partyName);
+	if (edi->nameAssigner) {
+		sv_catpvs(result, "@");
+		const unsigned char* data = ASN1_STRING_get0_data(edi->nameAssigner);
+		int length = ASN1_STRING_length(edi->nameAssigner);
+		sv_catpvn(result, data, length);
+	}
+	return result;
+}
+#define EDIPARTYNAME_to_string(edi) S_EDIPARTYNAME_to_string(aTHX_ edi)
 #define GENERAL_NAME_new_from_x509_name GENERAL_NAME_set1_X509_NAME
 #define GENERAL_NAME_type(gn) (gn->type)
 #define X509_STORE_load_file X509_STORE_load_file_ex
@@ -936,6 +955,7 @@ Crypt::OpenSSL3::X509::Name	T_MAGICEXT
 Crypt::OpenSSL3::X509::Name::Entry	T_MAGICEXT
 Crypt::OpenSSL3::X509::Algorithm	T_MAGICEXT
 Crypt::OpenSSL3::X509::VerifyResult T_INTOBJ
+Crypt::OpenSSL3::X509::EDIPartyName	T_MAGICEXT
 Crypt::OpenSSL3::X509::GeneralName	T_MAGICEXT
 Crypt::OpenSSL3::X509::Extension	T_MAGICEXT
 Crypt::OpenSSL3::X509::Attribute	T_MAGICEXT
@@ -1942,6 +1962,18 @@ bool X509_VERIFY_PARAM_set_ip(Crypt::OpenSSL3::X509::VerifyParam param, const un
 bool X509_VERIFY_PARAM_set_ip_asc(Crypt::OpenSSL3::X509::VerifyParam param, const char *ipasc)
 
 
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::EDIPartyName	PREFIX = EDIPARTYNAME_
+
+Crypt::OpenSSL3::X509::EDIPartyName EDIPARTYNAME_new(class)
+C_ARGS:
+
+ASN1_UTF8STRING* EDIPARTYNAME_get_name_assigner(Crypt::OpenSSL3::X509::EDIPartyName edi)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+
+ASN1_UTF8STRING* EDIPARTYNAME_get_party_name(Crypt::OpenSSL3::X509::EDIPartyName edi)
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::GeneralName	PREFIX = GENERAL_NAME_
 
 Crypt::OpenSSL3::X509::GeneralName GENERAL_NAME_new(class)
@@ -1981,6 +2013,10 @@ CODE:
 			RETVAL = OBJ_to_text(gn->d.registeredID, 1);
 			break;
 		}
+		case GEN_EDIPARTY: {
+			RETVAL = EDIPARTYNAME_to_string(gn->d.ediPartyName);
+			break;
+		}
 		default:
 			RETVAL = &PL_sv_undef;
 	}
@@ -1998,6 +2034,9 @@ CODE:
 		case GEN_URI:
 		case GEN_IPADD:
 			RETVAL = ASN1_STRING_to_SV(V_ASN1_OCTET_STRING, gn->d.rfc822Name);
+			break;
+		case GEN_EDIPARTY:
+			RETVAL = make_EDIPARTYNAME(aTHX_ EDIPARTYNAME_dup(gn->d.ediPartyName));
 			break;
 		case GEN_RID:
 			RETVAL = make_ASN1_OBJECT(aTHX_ ASN1_OBJECT_dup(gn->d.registeredID));

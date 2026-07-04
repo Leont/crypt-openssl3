@@ -6,6 +6,7 @@ Revision history for Crypt-OpenSSL3
           - Add ASN1::Value for generic ASN1 values
           - Add get_all_certs to X509::Store
           - Add PEM helper functions
+          - Add EDIPartyName class
 
 0.009     2026-06-25 02:52:08+02:00 Europe/Brussels
           - [BREAKING] Remove ASN1 value classes
