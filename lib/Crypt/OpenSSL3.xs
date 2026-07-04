@@ -255,6 +255,8 @@ typedef OSSL_HPKE_SUITE* Crypt__OpenSSL3__HPKE;
 #define BIO_POLL_DESCRIPTOR_new(class) safecalloc(1, sizeof(BIO_POLL_DESCRIPTOR))
 #define BIO_POLL_DESCRIPTOR_type(desc) ((desc)->type)
 #define BIO_POLL_DESCRIPTOR_fd(desc) ((desc)->value.fd)
+#define PEM_write PEM_write_bio
+#define PEM_read PEM_read_bio
 
 #define BN_generate_prime BN_generate_prime_ex2
 
@@ -1231,6 +1233,26 @@ int BIO_POLL_DESCRIPTOR_type(Crypt::OpenSSL3::BIO::PollDescriptor desc)
 
 int BIO_POLL_DESCRIPTOR_fd(Crypt::OpenSSL3::BIO::PollDescriptor desc)
 #endif
+
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PEM	PREFIX = PEM_
+
+int PEM_write(Crypt::OpenSSL3::BIO bp, const char *name, const char *header, const unsigned char *data, long length(data))
+
+NO_OUTPUT int PEM_read(Crypt::OpenSSL3::BIO bp, OUTLIST char *name, OUTLIST char *header, OUTLIST SV* data)
+	unsigned char* ptr;
+	long len;
+C_ARGS: bp, &name, &header, &ptr, &len
+POSTCALL:
+	if (RETVAL)
+		data = newSVpvn(ptr, len);
+	else
+		XSRETURN_EMPTY;
+CLEANUP:
+	OPENSSL_free(name);
+	OPENSSL_free(header);
+	OPENSSL_free(ptr);
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::BigNum	PREFIX = BN_
 
