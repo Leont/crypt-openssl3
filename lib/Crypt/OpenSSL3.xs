@@ -18,6 +18,8 @@
 #include <openssl/x509v3.h>
 #include <openssl/ts.h>
 #include <openssl/opensslv.h>
+#include <openssl/encoder.h>
+#include <openssl/decoder.h>
 #if OPENSSL_VERSION_PREREQ(3, 2)
 #include <openssl/hpke.h>
 #endif
@@ -129,6 +131,24 @@ DUPLICATING_TYPE(EVP_KDF_CTX, KDF__Context, KDF::Context)
 COUNTING_TYPE(EVP_SIGNATURE, Signature, Signature)
 DUPLICATING_TYPE(EVP_PKEY, PKey, PKey)
 DUPLICATING_TYPE(EVP_PKEY_CTX, PKey__Context, PKey::Context)
+
+typedef EVP_PKEY* EVP_PKEY_REF;
+static EVP_PKEY_REF* EVP_PKEY_REF_dup(const EVP_PKEY_REF* ref) {
+	EVP_PKEY_REF* result = OPENSSL_zalloc(sizeof(EVP_PKEY_REF));
+	if (*ref)
+		*result = EVP_PKEY_dup(*ref);
+	return result;
+}
+static void EVP_PKEY_REF_free(EVP_PKEY_REF* ref) {
+	if (*ref)
+		EVP_PKEY_free(*ref);
+	OPENSSL_free(ref);
+}
+DUPLICATING_TYPE(EVP_PKEY_REF, Decoder__Context__PKey, Decoder::Context::PKey)
+#define OSSL_DECODER_CTX_dup(d) NULL
+DUPLICATING_TYPE(OSSL_DECODER_CTX, Decoder__Context, Decoder::Context)
+#define OSSL_ENCODER_CTX_dup(e) NULL
+DUPLICATING_TYPE(OSSL_ENCODER_CTX, Encoder__Context, Encoder::Context)
 
 typedef BIGNUM BN;
 DUPLICATING_TYPE(BN, BigNum, BigNum);
@@ -936,6 +956,9 @@ Crypt::OpenSSL3::KDF::Context T_MAGICEXT
 Crypt::OpenSSL3::Signature T_MAGICEXT
 Crypt::OpenSSL3::PKey T_MAGICEXT
 Crypt::OpenSSL3::PKey::Context T_MAGICEXT
+Crypt::OpenSSL3::Decoder::Context	T_MAGICEXT
+Crypt::OpenSSL3::Decoder::Context::PKey T_MAGICEXT
+Crypt::OpenSSL3::Encoder::Context	T_MAGICEXT
 
 Crypt::OpenSSL3::BIO T_MAGICEXT
 Crypt::OpenSSL3::BIO::Address T_MAGICEXT
@@ -5100,6 +5123,83 @@ Success EVP_PKEY_verify_message_final(Crypt::OpenSSL3::PKey::Context ctx)
 
 #endif
 
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Decoder::Context	PREFIX = OSSL_DECODER_CTX_
+
+Crypt::OpenSSL3::Decoder::Context OSSL_DECODER_CTX_new(class)
+C_ARGS:
+
+Crypt::OpenSSL3::Decoder::Context  OSSL_DECODER_CTX_new_for_pkey(class, Crypt::OpenSSL3::Decoder::Context::PKey pkey, const char *input_type, const char *input_struct, const char *keytype, int selection, const char *propquery = NULL)
+C_ARGS: pkey, input_type, input_struct, keytype, selection, NULL, propquery
+
+bool OSSL_DECODER_CTX_set_selection(Crypt::OpenSSL3::Decoder::Context ctx, int selection)
+
+bool OSSL_DECODER_CTX_set_input_type(Crypt::OpenSSL3::Decoder::Context ctx, const char *input_type)
+
+bool OSSL_DECODER_CTX_set_input_structure(Crypt::OpenSSL3::Decoder::Context ctx, const char *input_structure)
+
+int OSSL_DECODER_CTX_get_num_decoders(Crypt::OpenSSL3::Decoder::Context ctx);
+
+bool OSSL_DECODER_CTX_set_passphrase(Crypt::OpenSSL3::Decoder::Context ctx, const unsigned char *kstr, size_t length(kstr));
+
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Decoder::Context::PKey	PREFIX = EVP_PKEY_REF_
+
+Crypt::OpenSSL3::Decoder::Context::PKey EVP_PKEY_REF_new(class)
+CODE:
+	RETVAL = OPENSSL_zalloc(sizeof(EVP_PKEY_REF));
+OUTPUT: RETVAL
+
+Crypt::OpenSSL3::PKey EVP_PKEY_REF_get_value(Crypt::OpenSSL3::Decoder::Context::PKey ref)
+CODE:
+	if (*ref) {
+		EVP_PKEY_up_ref(*ref);
+		RETVAL = *ref;
+	} else
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Decoder::Context	PREFIX = OSSL_DECODER_
+
+bool OSSL_DECODER_from_bio(Crypt::OpenSSL3::Decoder::Context ctx, Crypt::OpenSSL3::BIO in)
+
+bool OSSL_DECODER_from_data(Crypt::OpenSSL3::Decoder::Context ctx, const unsigned char *pdata, size_t length(pdata))
+C_ARGS: ctx, &pdata, &XSauto_length_of_pdata
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Encoder::Context	PREFIX = OSSL_ENCODER_CTX_
+
+Crypt::OpenSSL3::Encoder::Context OSSL_ENCODER_CTX_new(class)
+C_ARGS:
+
+Crypt::OpenSSL3::Encoder::Context  OSSL_ENCODER_CTX_new_for_pkey(class, Crypt::OpenSSL3::PKey pkey, int selection, const char *output_type, const char *output_structure, const char *propquery = NULL)
+C_ARGS: pkey, selection, output_type, output_structure, propquery
+
+bool OSSL_ENCODER_CTX_set_cipher(Crypt::OpenSSL3::Encoder::Context ctx, const char *cipher_name, const char *propquery = NULL)
+
+bool OSSL_ENCODER_CTX_set_passphrase(Crypt::OpenSSL3::Encoder::Context ctx, const unsigned char *kstr, size_t length(kstr))
+
+bool OSSL_ENCODER_CTX_set_selection(Crypt::OpenSSL3::Encoder::Context ctx, int selection)
+
+bool OSSL_ENCODER_CTX_set_output_type(Crypt::OpenSSL3::Encoder::Context ctx, const char *output_type)
+
+bool OSSL_ENCODER_CTX_set_output_structure(Crypt::OpenSSL3::Encoder::Context ctx, const char *output_structure)
+
+int OSSL_ENCODER_CTX_get_num_encoders(Crypt::OpenSSL3::Encoder::Context ctx)
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Encoder::Context	PREFIX = OSSL_ENCODER_
+
+SV* OSSL_ENCODER_to_data(Crypt::OpenSSL3::Encoder::Context ctx)
+CODE:
+	unsigned char *pdata = NULL;
+	size_t pdata_len = 0;
+	int ret = OSSL_ENCODER_to_data(ctx, &pdata, &pdata_len);
+	if (!ret)
+		XSRETURN_UNDEF;
+	RETVAL = newSVpvn(pdata, pdata_len);
+	OPENSSL_free(pdata);
+OUTPUT: RETVAL
+
+bool OSSL_ENCODER_to_bio(Crypt::OpenSSL3::Encoder::Context ctx, Crypt::OpenSSL3::BIO out)
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::HPKE	PREFIX = OSSL_HPKE_
 
