@@ -1154,7 +1154,7 @@ void ERR_clear_error()
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Error	PREFIX = ERR_
 
-SV* ERR_error_string(unsigned long e, size_t length = 64)
+SV* ERR_error_string(Crypt::OpenSSL3::Error e, size_t length = 128)
 CODE:
 	char* ptr = (char*)make_buffer(&RETVAL, length);
 	ERR_error_string_n(e, ptr, length);

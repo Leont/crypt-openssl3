@@ -3,6 +3,7 @@ Revision history for Crypt-OpenSSL3
 {{$NEXT}}
           - Decode UTF8 data coming from ASN1 properly
           - Add Encoder and Decoder classes for PKey
+          - Fix error_string method to actually return a valid value
 
 0.010     2026-07-04 16:49:07+02:00 Europe/Brussels
           - Change license to Apache 2.0
