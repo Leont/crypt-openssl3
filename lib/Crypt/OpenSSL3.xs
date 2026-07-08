@@ -4455,8 +4455,8 @@ CODE:
 		RETVAL = &PL_sv_undef;
 OUTPUT: RETVAL
 
-bool EVP_MD_CTX_verify_init(Crypt::OpenSSL3::MD::Context ctx, Crypt::OpenSSL3::MD type, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::PKey::Context pctx = NULL)
-C_ARGS: ctx, pctx ? &pctx : NULL, type, NULL, pkey
+bool EVP_MD_CTX_verify_init(Crypt::OpenSSL3::MD::Context ctx, SV* type, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::PKey::Context pctx = NULL)
+C_ARGS: ctx, pctx ? &pctx : NULL, SvOK(type) ? get_EVP_MD(aTHX_ type) : NULL, NULL, pkey
 	
 bool EVP_MD_CTX_verify_update(Crypt::OpenSSL3::MD::Context ctx, const char *d, size_t length(d))
 

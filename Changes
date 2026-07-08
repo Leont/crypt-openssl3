@@ -1,6 +1,7 @@
 Revision history for Crypt-OpenSSL3
 
 {{$NEXT}}
+          - Allow an undefined message digest in MD::Context->verify_init
           - Decode UTF8 data coming from ASN1 properly
           - Add Encoder and Decoder classes for PKey
           - Fix error_string method to actually return a valid value
