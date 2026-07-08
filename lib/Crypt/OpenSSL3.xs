@@ -398,6 +398,8 @@ SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
 #define EDIPARTYNAME_get_name_assigner(edi) edi->nameAssigner
 #define EDIPARTYNAME_get_party_name(edi) edi->partyName
 SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
+	if (!edi->partyName)
+		return &PL_sv_undef;
 	SV* result = ASN1_STRING_to_SV(V_ASN1_OCTET_STRING, edi->partyName);
 	if (edi->nameAssigner) {
 		sv_catpvs(result, "@");
@@ -1998,6 +2000,8 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 ASN1_UTF8STRING* EDIPARTYNAME_get_party_name(Crypt::OpenSSL3::X509::EDIPartyName edi)
+
+SV* EDIPARTYNAME_to_string(Crypt::OpenSSL3::X509::EDIPartyName edi)
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::GeneralName	PREFIX = GENERAL_NAME_
 

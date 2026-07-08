@@ -14,3 +14,5 @@ use Crypt::OpenSSL3;
 =method get_name_assigner
 
 =method get_party_name
+
+=method to_string
