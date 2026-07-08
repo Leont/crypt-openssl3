@@ -1235,7 +1235,8 @@ MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::BIO::Address	PREFIX = BIO_AD
 
 #if OPENSSL_VERSION_PREREQ(3, 2)
 
-Crypt::OpenSSL3::BIO::Address BIO_ADDR_new()
+Crypt::OpenSSL3::BIO::Address BIO_ADDR_new(class)
+C_ARGS:
 
 bool BIO_ADDR_copy(Crypt::OpenSSL3::BIO::Address dst, Crypt::OpenSSL3::BIO::Address src)
 
@@ -2204,12 +2205,12 @@ bool X509_EXTENSION_set_data(Crypt::OpenSSL3::X509::Extension ex, ASN1_OCTET_STR
 CLEANUP:
 	ASN1_STRING_free(data);
 
-Crypt::OpenSSL3::X509::Extension X509_EXTENSION_create_by_NID(Crypt::OpenSSL3::NID nid, bool crit, ASN1_OCTET_STRING* data)
+Crypt::OpenSSL3::X509::Extension X509_EXTENSION_create_by_NID(class, Crypt::OpenSSL3::NID nid, bool crit, ASN1_OCTET_STRING* data)
 C_ARGS: NULL, nid, crit, data
 CLEANUP:
 	ASN1_STRING_free(data);
 
-Crypt::OpenSSL3::X509::Extension X509_EXTENSION_create_by_OBJ(Crypt::OpenSSL3::ASN1::Object obj, bool crit, ASN1_OCTET_STRING* data)
+Crypt::OpenSSL3::X509::Extension X509_EXTENSION_create_by_OBJ(class, Crypt::OpenSSL3::ASN1::Object obj, bool crit, ASN1_OCTET_STRING* data)
 C_ARGS: NULL, obj, crit, data
 CLEANUP:
 	ASN1_STRING_free(data);
@@ -2387,7 +2388,7 @@ PPCODE:
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Store::Context	PREFIX = X509_STORE_CTX_
 
-Crypt::OpenSSL3::X509::Store::Context X509_STORE_CTX_new(const char *propq = NULL)
+Crypt::OpenSSL3::X509::Store::Context X509_STORE_CTX_new(class, const char *propq = NULL)
 C_ARGS: NULL, propq
 
 bool X509_STORE_CTX_init(Crypt::OpenSSL3::X509::Store::Context ctx, Crypt::OpenSSL3::X509::Store trust_store, Crypt::OpenSSL3::X509 target, STACK_OF(X509)* untrusted = NULL)
@@ -2617,7 +2618,7 @@ int X509_REQ_sign_ctx(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::MD::Con
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Transparency::Log::Store	PREFIX = CTLOG_STORE_
 
-Crypt::OpenSSL3::X509::Transparency::Log::Store CTLOG_STORE_new(const char *propq = NULL)
+Crypt::OpenSSL3::X509::Transparency::Log::Store CTLOG_STORE_new(class, const char *propq = NULL)
 C_ARGS: NULL, propq
 
 #if OPENSSL_VERSION_PREREQ(4, 1)
@@ -2643,7 +2644,7 @@ Bool CLONE_SKIP(...)
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Transparency::Evaluator	PREFIX = CT_POLICY_EVAL_CTX_
 
-Crypt::OpenSSL3::X509::Transparency::Evaluator CT_POLICY_EVAL_CTX_new(const char *propq = NULL)
+Crypt::OpenSSL3::X509::Transparency::Evaluator CT_POLICY_EVAL_CTX_new(class, const char *propq = NULL)
 C_ARGS: NULL, propq
 
 Crypt::OpenSSL3::X509 CT_POLICY_EVAL_CTX_get_cert(Crypt::OpenSSL3::X509::Transparency::Evaluator ctx)
@@ -2692,9 +2693,11 @@ BOOT:
 	CONSTANT2(SCT_, VALIDATION_STATUS_UNKNOWN_VERSION);
 }
 
-Crypt::OpenSSL3::X509::Transparency::Timestamp SCT_new()
+Crypt::OpenSSL3::X509::Transparency::Timestamp SCT_new(class)
+C_ARGS:
 
-Crypt::OpenSSL3::X509::Transparency::Timestamp SCT_new_from_base64(unsigned char version, const char *logid_base64, int entry_type, uint64_t timestamp, const char *extensions_base64, const char *signature_base64)
+Crypt::OpenSSL3::X509::Transparency::Timestamp SCT_new_from_base64(class, unsigned char version, const char *logid_base64, int entry_type, uint64_t timestamp, const char *extensions_base64, const char *signature_base64)
+C_ARGS: version, logid_base64, entry_type, timestamp, extensions_base64, signature_base64
 
 int SCT_get_version(Crypt::OpenSSL3::X509::Transparency::Timestamp sct)
 
@@ -3419,7 +3422,8 @@ size_t SSL_get_accept_connection_queue_len(Crypt::OpenSSL3::SSL ssl)
 
 Crypt::OpenSSL3::SSL SSL_new_from_listener(Crypt::OpenSSL3::SSL ssl, uint64_t flags)
 
-Crypt::OpenSSL3::SSL SSL_new_domain(Crypt::OpenSSL3::SSL::Context ctx, uint64_t flags)
+Crypt::OpenSSL3::SSL SSL_new_domain(class, Crypt::OpenSSL3::SSL::Context ctx, uint64_t flags)
+C_ARGS: ctx, flags
 
 bool SSL_is_domain(Crypt::OpenSSL3::SSL ssl)
 
@@ -4725,7 +4729,7 @@ CODE:
 	if (result)
 		set_buffer_length(key, length);
 
-Crypt::OpenSSL3::PKey EVP_PKEY_read_pem_private_key(Crypt::OpenSSL3::BIO bio, SV* password_cb = undef, const char* propq = "")
+Crypt::OpenSSL3::PKey EVP_PKEY_read_pem_private_key(class, Crypt::OpenSSL3::BIO bio, SV* password_cb = undef, const char* propq = "")
 C_ARGS: bio, NULL, NULL, NULL, NULL, propq
 POSTCALL:
 	if (!RETVAL)
@@ -4740,7 +4744,7 @@ INIT:
 		kstr = (unsigned char*)SvPV(key, klen);
 C_ARGS: bio, pkey, cipher, kstr, klen, NULL, NULL, NULL, propq
 
-Crypt::OpenSSL3::PKey EVP_PKEY_read_pem_public_key(Crypt::OpenSSL3::BIO bio, const char* propq = "")
+Crypt::OpenSSL3::PKey EVP_PKEY_read_pem_public_key(class, Crypt::OpenSSL3::BIO bio, const char* propq = "")
 C_ARGS: bio, NULL, NULL, NULL, NULL, propq
 POSTCALL:
 	if (!RETVAL)
