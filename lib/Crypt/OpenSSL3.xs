@@ -1167,10 +1167,16 @@ MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::BIO	PREFIX = BIO_
 
 Crypt::OpenSSL3::BIO BIO_new_file(classname, const char *filename, const char *mode)
 C_ARGS: filename, mode
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::BIO BIO_new_fd(class, int fd, bool close_flag = FALSE)
 INTERFACE: BIO_new_fd  BIO_new_socket  BIO_new_dgram
 C_ARGS: fd, close_flag
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 NO_OUTPUT int BIO_new_bio_pair(classname, OUTLIST Crypt::OpenSSL3::BIO bio1, size_t writebuf1, OUTLIST Crypt::OpenSSL3::BIO bio2, size_t writebuf2);
 C_ARGS: &bio1, writebuf1, &bio2, writebuf2
