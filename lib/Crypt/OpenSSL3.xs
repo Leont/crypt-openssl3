@@ -992,6 +992,8 @@ Crypt::OpenSSL3::X509::Request	T_MAGICEXT
 STACK_OF(X509)*	T_STACK
 STACK_OF(X509_EXTENSION)* T_STACK
 STACK_OF(ASN1_OBJECT)*	T_STACK
+STACK_OF(GENERAL_NAME)* T_STACK
+STACK_OF(SCT)* T_STACK
 
 Crypt::OpenSSL3::X509::Transparency::Timestamp	T_MAGICEXT
 Crypt::OpenSSL3::X509::Transparency::Log::Store	T_MAGICEXT
@@ -1639,6 +1641,14 @@ BOOT:
 	CONSTANT2(X509_, CHECK_FLAG_NO_PARTIAL_WILDCARDS);
 	CONSTANT2(X509_, CHECK_FLAG_MULTI_LABEL_WILDCARDS);
 	CONSTANT2(X509_, CHECK_FLAG_SINGLE_LABEL_SUBDOMAINS);
+
+	CONSTANT2(X509V3_, ADD_DEFAULT);
+	CONSTANT2(X509V3_, ADD_APPEND);
+	CONSTANT2(X509V3_, ADD_REPLACE);
+	CONSTANT2(X509V3_, ADD_REPLACE_EXISTING);
+	CONSTANT2(X509V3_, ADD_KEEP_EXISTING);
+	CONSTANT2(X509V3_, ADD_DELETE);
+	CONSTANT2(X509V3_, ADD_SILENT);
 }
 
 Crypt::OpenSSL3::X509 X509_new(class)
@@ -1753,6 +1763,15 @@ PPCODE:
 	STACK_OF(GENERAL_NAME)* gens = X509_get_ext_d2i(x, NID_subject_alt_name, NULL, NULL);
 	STACK_TO_STACK(GENERAL_NAME, gens);
 
+bool X509_set_subject_alt_names(Crypt::OpenSSL3::X509 x, STACK_OF(GENERAL_NAME)* names, int flags = X509V3_ADD_DEFAULT)
+ALIAS:
+	set_subject_alt_names = NID_subject_alt_name
+	set_issuer_alt_names = NID_issuer_alt_name
+CODE:
+	RETVAL = X509_add1_ext_i2d(x, ix, names, FALSE, flags);
+	sk_GENERAL_NAME_free(names);
+OUTPUT: RETVAL
+
 void X509_get_issuer_alt_names(Crypt::OpenSSL3::X509 x)
 PPCODE:
 	STACK_OF(GENERAL_NAME)* gens = X509_get_ext_d2i(x, NID_issuer_alt_name, NULL, NULL);
@@ -1770,6 +1789,12 @@ void X509_get_ct_precert_scts(Crypt::OpenSSL3::X509 x)
 PPCODE:
 	STACK_OF(SCT)* scts = X509_get_ext_d2i(x, NID_ct_precert_scts, NULL, NULL);
 	STACK_TO_STACK(SCT, scts);
+
+bool X509_set_ct_precert_scts(Crypt::OpenSSL3::X509 x, STACK_OF(SCT)* scts, int flags = X509V3_ADD_DEFAULT)
+CODE:
+	RETVAL = X509_add1_ext_i2d(x, NID_ct_precert_scts, scts, FALSE, flags);
+	sk_SCT_free(scts);
+OUTPUT: RETVAL
 
 NO_OUTPUT Bool X509_digest(Crypt::OpenSSL3::X509 data, Crypt::OpenSSL3::MD type, OUTLIST SV* digest)
 INTERFACE: X509_digest  X509_pubkey_digest

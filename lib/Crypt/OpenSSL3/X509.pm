@@ -123,7 +123,11 @@ use Crypt::OpenSSL3;
 
 =method self_signed
 
+=method set_ct_precert_scts
+
 =method set_distinguishing_id
+
+=method set_issuer_alt_names
 
 =method set_issuer_name
 
@@ -138,6 +142,8 @@ use Crypt::OpenSSL3;
 =method set_pubkey
 
 =method set_serialNumber
+
+=method set_subject_alt_names
 
 =method set_subject_name
 
@@ -172,5 +178,25 @@ use Crypt::OpenSSL3;
 =item CHECK_FLAG_NO_WILDCARDS
 
 =item CHECK_FLAG_SINGLE_LABEL_SUBDOMAINS
+
+=back
+
+=head1 CONSTANTS
+
+=over 4
+
+=item * ADD_APPEND
+
+=item * ADD_DEFAULT
+
+=item * ADD_DELETE
+
+=item * ADD_KEEP_EXISTING
+
+=item * ADD_REPLACE
+
+=item * ADD_REPLACE_EXISTING
+
+=item * ADD_SILENT
 
 =back
