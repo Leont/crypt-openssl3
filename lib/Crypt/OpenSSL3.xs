@@ -120,6 +120,10 @@ static EVP_CIPHER_CTX *EVP_CIPHER_CTX_dup(const EVP_CIPHER_CTX *in) {
 typedef unsigned long Crypt__OpenSSL3__Error;
 COUNTING_TYPE(EVP_RAND, Random, Random)
 COUNTING_TYPE(EVP_RAND_CTX, Random__Context, Random::Context)
+#if OPENSSL_VERSION_PREREQ(3, 5)
+COUNTING_TYPE(EVP_SKEY, SKey, SKey)
+COUNTING_TYPE(EVP_SKEYMGMT, SKey__Management, SKey::Management)
+#endif
 COUNTING_TYPE(EVP_CIPHER, Cipher, Cipher)
 DUPLICATING_TYPE(EVP_CIPHER_CTX, Cipher__Context, Cipher::Context)
 COUNTING_TYPE(EVP_MD, MD, MD)
@@ -582,6 +586,10 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define EVP_RAND_get_name EVP_RAND_get0_name
 #define EVP_RAND_get_description EVP_RAND_get0_description
 #define EVP_RAND_CTX_get_rand EVP_RAND_CTX_get0_rand
+#define EVP_SKEY_get_key_id EVP_SKEY_get0_key_id
+#define EVP_SKEY_get_skeymgmt_name EVP_SKEY_get0_skeymgmt_name
+#define EVP_SKEYMGMT_get_name EVP_SKEYMGMT_get0_name
+#define EVP_SKEYMGMT_get_description EVP_SKEYMGMT_get0_description
 #define EVP_CIPHER_get_name EVP_CIPHER_get0_name
 #define EVP_CIPHER_get_description EVP_CIPHER_get0_description
 #undef EVP_CIPHER_CTX_init
@@ -622,6 +630,8 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 
 #define EVP_KDF_get_name EVP_KDF_get0_name
 #define EVP_KDF_get_description EVP_KDF_get0_description
+#define EVP_KDF_derive_SKey EVP_KDF_derive_SKEY
+#define EVP_KDF_CTX_set_SKey EVP_KDF_CTX_set_SKEY
 #define EVP_KDF_CTX_get_name EVP_KDF_CTX_get0_name
 #define EVP_KDF_CTX_kdf(ctx) (EVP_KDF*)EVP_KDF_CTX_kdf(ctx)
 
@@ -647,6 +657,7 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define EVP_PKEY_set_encoded_public_key EVP_PKEY_set1_encoded_public_key
 #define EVP_PKEY_encrypt_init EVP_PKEY_encrypt_init_ex
 #define EVP_PKEY_decrypt_init EVP_PKEY_decrypt_init_ex
+#define EVP_PKEY_derive_SKey EVP_PKEY_derive_SKEY
 #define EVP_PKEY_derive_init EVP_PKEY_derive_init_ex
 #define EVP_PKEY_derive_set_peer EVP_PKEY_derive_set_peer_ex
 #define EVP_PKEY_CTX_get_pkey EVP_PKEY_CTX_get0_pkey
@@ -849,6 +860,9 @@ static inline void c_type ## _provided_callback(c_type* provided, void* vdata) {
 	PUTBACK;\
 }
 DEFINE_PROVIDED_CALLBACK(EVP_RAND)
+#if OPENSSL_VERSION_PREREQ(3, 5)
+DEFINE_PROVIDED_CALLBACK(EVP_SKEYMGMT)
+#endif
 DEFINE_PROVIDED_CALLBACK(EVP_CIPHER)
 DEFINE_PROVIDED_CALLBACK(EVP_MD)
 DEFINE_PROVIDED_CALLBACK(EVP_MAC)
@@ -947,6 +961,8 @@ const ASN1_GENERALIZEDTIME* T_ASN1_GENERALIZEDTIME
 
 Crypt::OpenSSL3::Random T_MAGICEXT
 Crypt::OpenSSL3::Random::Context T_MAGICEXT
+Crypt::OpenSSL3::SKey	T_MAGICEXT
+Crypt::OpenSSL3::SKey::Management	T_MAGICEXT
 Crypt::OpenSSL3::Cipher T_MAGICEXT
 Crypt::OpenSSL3::Cipher::Context T_MAGICEXT
 Crypt::OpenSSL3::MD T_MAGICEXT
@@ -4215,6 +4231,81 @@ unsigned int EVP_RAND_get_strength(Crypt::OpenSSL3::Random::Context ctx)
 int EVP_RAND_get_state(Crypt::OpenSSL3::Random::Context ctx)
 
 
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::SKey	PREFIX = EVP_SKEY_
+
+#if OPENSSL_VERSION_PREREQ(3, 5)
+
+Crypt::OpenSSL3::SKey EVP_SKEY_generate(class, const char *skeymgmtname, const char *propquery = NULL, SV* params = undef)
+	OSSL_PARAM* real_params = NULL;
+INIT:
+	if (SvOK(params)) {
+		EVP_SKEYMGMT* mgmt = EVP_SKEYMGMT_fetch(NULL, skeymgmtname, NULL);
+		real_params = params_for(EVP_SKEYMGMT_get0_gen_settable_params(mgmt), params);
+	}
+C_ARGS: NULL, skeymgmtname, propquery, real_params
+
+Crypt::OpenSSL3::SKey EVP_SKEY_import(class, const char *skeymgmtname, int selection, const char *propquery = NULL, SV* params = undef)
+	OSSL_PARAM* real_params = NULL;
+INIT:
+	if (SvOK(params)) {
+		EVP_SKEYMGMT* mgmt = EVP_SKEYMGMT_fetch(NULL, skeymgmtname, NULL);
+		real_params = params_for(EVP_SKEYMGMT_get0_imp_settable_params(mgmt), params);
+	}
+C_ARGS: NULL, skeymgmtname, propquery, selection, real_params
+
+Crypt::OpenSSL3::SKey EVP_SKEY_import_raw_key(class, const char *skeymgmtname, unsigned char *key, size_t length(key), const char *propquery = NULL)
+C_ARGS: NULL, skeymgmtname, key, XSauto_length_of_key, propquery
+
+Crypt::OpenSSL3::SKey EVP_SKEY_import_SKEYMGMT(class, Crypt::OpenSSL3::SKey::Management skeymgmt, int selection, SV* params)
+INIT:
+	OSSL_PARAM* real_params = params ? params_for(EVP_SKEYMGMT_get0_imp_settable_params(skeymgmt), params) : NULL;
+C_ARGS: NULL, skeymgmt, selection, real_params
+
+SV* EVP_SKEY_get_raw_key(Crypt::OpenSSL3::SKey skey)
+CODE:
+	const unsigned char* key;
+	size_t len;
+	if (EVP_SKEY_get0_raw_key(skey, &key, &len))
+		RETVAL = newSVpvn(key, len);
+	else
+		RETVAL = &PL_sv_undef;
+OUTPUT: RETVAL
+
+const char *EVP_SKEY_get_key_id(Crypt::OpenSSL3::SKey skey)
+
+const char *EVP_SKEY_get_skeymgmt_name(Crypt::OpenSSL3::SKey skey)
+
+int EVP_SKEY_is_a(Crypt::OpenSSL3::SKey skey, const char *name)
+
+#endif
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::SKey::Management	PREFIX = EVP_SKEYMGMT_
+
+#if OPENSSL_VERSION_PREREQ(3, 5)
+
+Crypt::OpenSSL3::SKey::Management EVP_SKEYMGMT_fetch(class, const char *algorithm, const char *properties = NULL)
+C_ARGS: NULL, algorithm, properties
+
+int EVP_SKEYMGMT_is_a(Crypt::OpenSSL3::SKey::Management skeymgmt, const char *name)
+
+const char *EVP_SKEYMGMT_get_name(Crypt::OpenSSL3::SKey::Management skeymgmt)
+
+const char *EVP_SKEYMGMT_get_description(Crypt::OpenSSL3::SKey::Management skeymgmt)
+
+void EVP_SKEYMGMT_list_all_provided(class)
+PPCODE:
+	PUTBACK;
+	EVP_SKEYMGMT_do_all_provided(NULL, EVP_SKEYMGMT_provided_callback, iTHX);
+	SPAGAIN;
+
+int EVP_SKEYMGMT_names_do_all(Crypt::OpenSSL3::SKey::Management skeymgmt)
+PPCODE:
+	PUTBACK;
+	EVP_SKEYMGMT_names_do_all(skeymgmt, EVP_name_callback, iTHX);
+	SPAGAIN;
+
+#endif
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Cipher	PREFIX = EVP_CIPHER_
 
 Crypt::OpenSSL3::Cipher EVP_CIPHER_fetch(classname, const char* algorithm, const char* properties = "")
@@ -4270,11 +4361,24 @@ bool EVP_CIPHER_CTX_copy(Crypt::OpenSSL3::Cipher::Context self, Crypt::OpenSSL3:
 
 bool EVP_CIPHER_CTX_reset(Crypt::OpenSSL3::Cipher::Context ctx)
 
-bool EVP_CIPHER_CTX_init(Crypt::OpenSSL3::Cipher::Context ctx, Crypt::OpenSSL3::Cipher type, const unsigned char* key, int length(key), const unsigned char* iv, int length(iv), bool enc, CTX_PARAMS(EVP_CIPHER) params = NULL)
-INIT:
-	if (XSauto_length_of_key != EVP_CIPHER_get_key_length(type) || XSauto_length_of_iv != EVP_CIPHER_get_iv_length(type))
+bool EVP_CIPHER_CTX_init(Crypt::OpenSSL3::Cipher::Context ctx, Crypt::OpenSSL3::Cipher type, SV* key, const unsigned char* iv, int length(iv), bool enc, CTX_PARAMS(EVP_CIPHER) params = NULL)
+CODE:
+	if (XSauto_length_of_iv != EVP_CIPHER_get_iv_length(type))
 		XSRETURN_NO;
-C_ARGS: ctx, type, key, iv, enc, params
+#if OPENSSL_VERSION_PREREQ(3, 5)
+	if (sv_derived_from(key, "Crypt::OpenSSL3::SKey")) {
+		EVP_SKEY* skey = get_EVP_SKEY(aTHX_ key);
+		RETVAL = EVP_CipherInit_SKEY(ctx, type, skey, iv, XSauto_length_of_iv, enc, params);
+	} else
+#endif
+	{
+		size_t key_length;
+		unsigned char* key_ptr = SvPV(key, key_length);
+		if (key_length != EVP_CIPHER_get_key_length(type))
+			XSRETURN_NO;
+		RETVAL = EVP_CipherInit_ex2(ctx, type, key_ptr, iv, enc, params);
+	}
+OUTPUT: RETVAL
 
 NO_OUTPUT int EVP_CIPHER_CTX_update(Crypt::OpenSSL3::Cipher::Context ctx, const unsigned char* input, size_t length(input), OUTLIST SV* output)
 INIT:
@@ -4580,7 +4684,20 @@ OUTPUT: RETVAL
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::MAC::Context	PREFIX = EVP_MAC_
 
-bool EVP_MAC_init(Crypt::OpenSSL3::MAC::Context ctx, const unsigned char *key, size_t length(key), PARAMS(EVP_MAC_CTX) params = NULL)
+bool EVP_MAC_init(Crypt::OpenSSL3::MAC::Context ctx, SV* key, PARAMS(EVP_MAC_CTX) params = NULL)
+CODE:
+#if OPENSSL_VERSION_PREREQ(3, 5)
+	if (sv_derived_from(key, "Crypt::OpenSSL3::SKey")) {
+		EVP_SKEY* skey = get_EVP_SKEY(aTHX_ key);
+		RETVAL = EVP_MAC_init_SKEY(ctx, skey, params);
+	} else
+#endif
+	{
+		size_t key_length;
+		unsigned char* key_ptr = SvPV(key, key_length);
+		RETVAL = EVP_MAC_init(ctx, key_ptr, key_length, params);
+	}
+OUTPUT: RETVAL
 
 bool EVP_MAC_update(Crypt::OpenSSL3::MAC::Context ctx, const unsigned char *data, size_t length(data))
 
@@ -4660,6 +4777,9 @@ Crypt::OpenSSL3::KDF EVP_KDF_CTX_kdf(Crypt::OpenSSL3::KDF::Context ctx)
 POSTCALL:
 	EVP_KDF_up_ref(RETVAL);
 
+#if OPENSSL_VERSION_PREREQ(3, 5)
+bool EVP_KDF_CTX_set_SKey(Crypt::OpenSSL3::KDF::Context ctx, Crypt::OpenSSL3::SKey key, const char *paramname = NULL);
+#endif
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::KDF::Context	PREFIX = EVP_KDF_
 
@@ -4671,7 +4791,12 @@ POSTCALL:
 	if (RETVAL)
 		set_buffer_length(derived, keylen);
 
+#if OPENSSL_VERSION_PREREQ(3, 5)
 
+Crypt::OpenSSL3::SKey EVP_KDF_derive_SKey(Crypt::OpenSSL3::KDF::Context ctx, const char* key_type, size_t keylen, Crypt::OpenSSL3::SKey::Management skeymgmt = NULL, const char* propquery = NULL, PARAMS(EVP_KDF_CTX) params = NULL)
+C_ARGS: ctx, skeymgmt, key_type, propquery, keylen, params
+
+#endif
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Signature	PREFIX = EVP_SIGNATURE_
 
@@ -5119,6 +5244,13 @@ CODE:
 	} else
 		RETVAL = &PL_sv_undef;
 OUTPUT: RETVAL
+
+#if OPENSSL_VERSION_PREREQ(3, 5)
+
+Crypt::OpenSSL3::SKey EVP_PKEY_derive_SKey(Crypt::OpenSSL3::PKey::Context ctx, const char *key_type, size_t keylen, Crypt::OpenSSL3::SKey::Management mgmt = NULL, const char *propquery = NULL);
+C_ARGS: ctx, mgmt, key_type, propquery, keylen, NULL
+
+#endif
 
 Success EVP_PKEY_sign_init(Crypt::OpenSSL3::PKey::Context ctx, Crypt::OpenSSL3::Signature type = NULL, CTX_PARAMS(EVP_SIGNATURE) params = NULL)
 

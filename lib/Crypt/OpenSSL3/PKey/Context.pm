@@ -40,6 +40,8 @@ use Crypt::OpenSSL3;
 
 =method derive
 
+=method derive_SKey
+
 =method derive_init
 
 =method derive_set_peer

@@ -13,6 +13,8 @@ use Crypt::OpenSSL3;
 
 =method derive
 
+=method derive_SKey
+
 =method dup
 
 =method get_kdf_size
@@ -22,5 +24,7 @@ use Crypt::OpenSSL3;
 =method kdf
 
 =method reset
+
+=method set_SKey
 
 =method set_params
