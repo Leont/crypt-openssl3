@@ -1613,13 +1613,22 @@ MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::ASN1::Object	PREFIX = OBJ_
 
 Crypt::OpenSSL3::ASN1::Object OBJ_from_text(class, const char *s, bool no_name = FALSE)
 C_ARGS: s, no_name
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::ASN1::Object OBJ_from_nid(class, Crypt::OpenSSL3::NID n)
 C_ARGS: n
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 int OBJ_cmp(Crypt::OpenSSL3::ASN1::Object a, Crypt::OpenSSL3::ASN1::Object b)
 
 Crypt::OpenSSL3::NID OBJ_to_nid(Crypt::OpenSSL3::ASN1::Object o)
+POSTCALL:
+	if (RETVAL == NID_undef)
+		XSRETURN_UNDEF;
 
 size_t OBJ_length(Crypt::OpenSSL3::ASN1::Object obj)
 
