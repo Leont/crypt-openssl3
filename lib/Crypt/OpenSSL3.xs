@@ -1934,6 +1934,10 @@ bool X509_set_serialNumber(Crypt::OpenSSL3::X509 x, ASN1_INTEGER* serial)
 POSTCALL:
 	ASN1_INTEGER_free(serial);
 
+#if OPENSSL_VERSION_PREREQ(4, 0)
+bool X509_check_certificate_times(Crypt::OpenSSL3::X509 x)
+C_ARGS: NULL, x, NULL
+#endif
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::VerifyParam	PREFIX = X509_VERIFY_PARAM_
 

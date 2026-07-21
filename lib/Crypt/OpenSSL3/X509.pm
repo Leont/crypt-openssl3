@@ -17,6 +17,8 @@ use Crypt::OpenSSL3;
 
 =method check_ca
 
+=method check_certificate_times
+
 =method check_email
 
 =method check_host
