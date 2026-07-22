@@ -1836,7 +1836,7 @@ C_ARGS: cert, NULL, NULL
 CLEANUP:
 	ASN1_OCTET_STRING_free(RETVAL);
 
-ASN1_OCTET_STRING* X509_get_distinguishing_id(Crypt::OpenSSL3::X509 x)
+const ASN1_OCTET_STRING* X509_get_distinguishing_id(Crypt::OpenSSL3::X509 x)
 POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
@@ -2275,7 +2275,7 @@ POSTCALL:
 
 bool X509_EXTENSION_get_critical(Crypt::OpenSSL3::X509::Extension ex)
 
-ASN1_OCTET_STRING* X509_EXTENSION_get_data(Crypt::OpenSSL3::X509::Extension ne)
+const ASN1_OCTET_STRING* X509_EXTENSION_get_data(Crypt::OpenSSL3::X509::Extension ne)
 
 Crypt::OpenSSL3::X509::Extension X509_EXTENSION_decode_der(class, ASN1_DECODER* buffer)
 CODE:
@@ -2394,7 +2394,7 @@ POSTCALL:
 	else
 		XSRETURN_UNDEF;
 
-ASN1_OCTET_STRING* X509_NAME_ENTRY_get_data(Crypt::OpenSSL3::X509::Name::Entry ne)
+const ASN1_OCTET_STRING* X509_NAME_ENTRY_get_data(Crypt::OpenSSL3::X509::Name::Entry ne)
 POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
@@ -2632,7 +2632,7 @@ POSTCALL:
 	if (RETVAL)
 		set_buffer_length(digest, output_length);
 
-ASN1_OCTET_STRING* X509_REQ_get_distinguishing_id(Crypt::OpenSSL3::X509::Request x)
+const ASN1_OCTET_STRING* X509_REQ_get_distinguishing_id(Crypt::OpenSSL3::X509::Request x)
 
 void X509_REQ_set_distinguishing_id(Crypt::OpenSSL3::X509::Request x, ASN1_OCTET_STRING* distid)
 
