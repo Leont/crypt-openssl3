@@ -1404,15 +1404,6 @@ Crypt::OpenSSL3::BigNum BN_bin2bn(const unsigned char *s, int length(s))
 INTERFACE: BN_bin2bn BN_lebin2bn BN_native2bn
 C_ARGS: s, XSauto_length_of_s, NULL
 
-NO_OUTPUT int BN_bn2lebinpad(Crypt::OpenSSL3::BigNum a, OUTLIST SV* out, int tolen)
-INTERFACE: BN_bn2lebinpad BN_bn2nativepad
-INIT:
-	unsigned char* ptr = make_buffer(&out, tolen);
-C_ARGS: a, ptr, tolen
-POSTCALL:
-	if (RETVAL >= 0)
-		set_buffer_length(out, RETVAL);
-
 #if OPENSSL_VERSION_PREREQ(3, 2)
 NO_OUTPUT int BN_signed_bn2lebin(Crypt::OpenSSL3::BigNum a, OUTLIST SV* out, int tolen = BN_num_bytes(a))
 INTERFACE: BN_signed_bn2bin  BN_signed_bn2lebin  BN_signed_bn2native
