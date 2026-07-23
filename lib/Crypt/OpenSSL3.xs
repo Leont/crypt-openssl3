@@ -394,7 +394,6 @@ SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
 #define X509_EXTENSION_get_data X509_EXTENSION_get_data
 #define X509_ATTRIBUTE_get_data X509_ATTRIBUTE_get0_data
 #define X509_ATTRIBUTE_set_data X509_ATTRIBUTE_set1_data
-#define X509_ATTRIBUTE_get_object X509_ATTRIBUTE_get0_object
 #define X509_ATTRIBUTE_set_object X509_ATTRIBUTE_set1_object
 #undef X509_NAME_hash
 #define X509_NAME_hash X509_NAME_hash_ex
@@ -1894,11 +1893,13 @@ PPCODE:
 	CSTACK_TO_STACK(X509_EXTENSION, exts);
 
 Crypt::OpenSSL3::X509::Extension X509_get_ext(Crypt::OpenSSL3::X509 x, int loc)
-POSTCALL:
-	if (RETVAL)
-		RETVAL = X509_EXTENSION_dup(RETVAL);
+CODE:
+	const X509_EXTENSION* ret = X509_get_ext(x, loc);
+	if (ret)
+		RETVAL = X509_EXTENSION_dup(ret);
 	else
 		XSRETURN_UNDEF;
+OUTPUT: RETVAL
 
 int X509_get_ext_by_NID(Crypt::OpenSSL3::X509 x, Crypt::OpenSSL3::NID nid, int lastpos = -1)
 POSTCALL:
@@ -2213,8 +2214,10 @@ C_ARGS: attr, idx, atrtype, NULL
 PrintRet X509_ATTRIBUTE_count(Crypt::OpenSSL3::X509::Attribute attr)
 
 Crypt::OpenSSL3::ASN1::Object X509_ATTRIBUTE_get_object(Crypt::OpenSSL3::X509::Attribute attr)
-POSTCALL:
-	RETVAL = ASN1_OBJECT_dup(RETVAL);
+CODE:
+	const ASN1_OBJECT* ret = X509_ATTRIBUTE_get0_object(attr);
+	RETVAL = ASN1_OBJECT_dup(ret);
+OUTPUT: RETVAL
 
 Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_decode_der(class, ASN1_DECODER* buffer)
 CODE:
@@ -2261,8 +2264,10 @@ CLEANUP:
 	ASN1_STRING_free(data);
 
 Crypt::OpenSSL3::ASN1::Object X509_EXTENSION_get_object(Crypt::OpenSSL3::X509::Extension ex)
-POSTCALL:
+CODE:
+	const ASN1_OBJECT* ret = X509_EXTENSION_get_object(ex);
 	RETVAL = ASN1_OBJECT_dup(RETVAL);
+OUTPUT: RETVAL
 
 bool X509_EXTENSION_get_critical(Crypt::OpenSSL3::X509::Extension ex)
 
@@ -2317,11 +2322,13 @@ POSTCALL:
 int X509_NAME_entry_count(Crypt::OpenSSL3::X509::Name name)
 
 Crypt::OpenSSL3::X509::Name::Entry X509_NAME_get_entry(Crypt::OpenSSL3::X509::Name name, int loc)
-POSTCALL:
-	if (RETVAL)
-		RETVAL = X509_NAME_ENTRY_dup(RETVAL);
+CODE:
+	const X509_NAME_ENTRY* ret = X509_NAME_get_entry(name, loc);
+	if (ret)
+		RETVAL = X509_NAME_ENTRY_dup(ret);
 	else
 		XSRETURN_UNDEF;
+OUTPUT: RETVAL
 
 char* X509_NAME_oneline(Crypt::OpenSSL3::X509::Name a)
 	C_ARGS: a, NULL, 0
@@ -2379,11 +2386,13 @@ Crypt::OpenSSL3::X509::Name::Entry X509_NAME_ENTRY_new(class)
 C_ARGS:
 
 Crypt::OpenSSL3::ASN1::Object X509_NAME_ENTRY_get_object(Crypt::OpenSSL3::X509::Name::Entry ne)
-POSTCALL:
-	if (RETVAL)
-		RETVAL = ASN1_OBJECT_dup(RETVAL);
+CODE:
+	const ASN1_OBJECT* ret = X509_NAME_ENTRY_get_object(ne);
+	if (ret)
+		RETVAL = ASN1_OBJECT_dup(ret);
 	else
 		XSRETURN_UNDEF;
+OUTPUT: RETVAL
 
 const ASN1_OCTET_STRING* X509_NAME_ENTRY_get_data(Crypt::OpenSSL3::X509::Name::Entry ne)
 POSTCALL:
@@ -2633,17 +2642,21 @@ bool X509_REQ_set_pubkey(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::PKey
 
 
 Crypt::OpenSSL3::X509::Name X509_REQ_get_subject_name(Crypt::OpenSSL3::X509::Request x)
-POSTCALL:
-	RETVAL = X509_NAME_dup(RETVAL);
+CODE:
+	const X509_NAME* ret = X509_REQ_get_subject_name(x);
+	RETVAL = X509_NAME_dup(ret);
+OUTPUT: RETVAL
 
 bool X509_REQ_set_subject_name(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::X509::Name name)
 
 void X509_REQ_set_signature(Crypt::OpenSSL3::X509::Request req, ASN1_OCTET_STRING* psig)
 
-void X509_REQ_get_signature(Crypt::OpenSSL3::X509::Request req, OUTLIST const ASN1_OCTET_STRING* psig, OUTLIST Crypt::OpenSSL3::X509::Algorithm palg)
-C_ARGS: req, &psig, (const X509_ALGOR**)&palg
+void X509_REQ_get_signature(Crypt::OpenSSL3::X509::Request req, OUTLIST const ASN1_OCTET_STRING* psig, OUTLIST Crypt::OpenSSL3::X509::Algorithm alg)
+INIT:
+	const X509_ALGOR* palg;
+C_ARGS: req, &psig, &palg
 POSTCALL:
-	palg = X509_ALGOR_dup(palg);
+	alg = X509_ALGOR_dup(palg);
 	
 int X509_REQ_set_signature_algo(Crypt::OpenSSL3::X509::Request req, Crypt::OpenSSL3::X509::Algorithm palg)
 
@@ -3695,11 +3708,13 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Extension TS_REQ_get_ext(Crypt::OpenSSL3::Timestamp::Request a, int loc)
-POSTCALL:
-	if (RETVAL)
-		RETVAL = X509_EXTENSION_dup(RETVAL);
+CODE:
+	const X509_EXTENSION* ret = TS_REQ_get_ext(a, loc);
+	if (ret)
+		RETVAL = X509_EXTENSION_dup(ret);
 	else
 		XSRETURN_UNDEF;
+OUTPUT: RETVAL
 
 Crypt::OpenSSL3::X509::Extension TS_REQ_delete_ext(Crypt::OpenSSL3::Timestamp::Request a, int loc)
 POSTCALL:
@@ -3865,11 +3880,13 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Extension TS_TST_INFO_get_ext(Crypt::OpenSSL3::Timestamp::TokenInfo a, int loc)
-POSTCALL:
-	if (RETVAL)
-		RETVAL = X509_EXTENSION_dup(RETVAL);
+CODE:
+	const X509_EXTENSION* ret = TS_TST_INFO_get_ext(a, loc);
+	if (ret)
+		RETVAL = X509_EXTENSION_dup(ret);
 	else
 		XSRETURN_UNDEF;
+OUTPUT: RETVAL
 
 Crypt::OpenSSL3::X509::Extension TS_TST_INFO_delete_ext(Crypt::OpenSSL3::Timestamp::TokenInfo a, int loc)
 POSTCALL:
