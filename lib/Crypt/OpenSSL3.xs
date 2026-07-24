@@ -165,14 +165,7 @@ ASN1_TYPE* ASN1_TYPE_dup(ASN1_TYPE* a) {
 
 	int type = ASN1_TYPE_get(a);
 	ASN1_TYPE* result = ASN1_TYPE_new();
-	void* value;
-	if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN)
-		ASN1_TYPE_set(result, type, a->value.ptr);
-	else if (type == V_ASN1_OBJECT)
-		ASN1_TYPE_set(result, type, OBJ_dup(a->value.object));
-	else
-		ASN1_TYPE_set(result, type, ASN1_STRING_dup(a->value.ia5string));
-
+	ASN1_TYPE_set1(result, type, a->value.ptr);
 	return result;
 }
 DUPLICATING_TYPE(ASN1_TYPE, ASN1__Value, ASN1::Value)
@@ -417,7 +410,6 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define GENERAL_NAME_type(gn) (gn->type)
 #define X509_STORE_load_file X509_STORE_load_file_ex
 #define X509_STORE_load_store X509_STORE_load_store_ex
-#define X509_ALGOR_get X509_ALGOR_get0
 #define X509_ALGOR_set X509_ALGOR_set0
 #define X509_verify_cert_error_code(value) value
 #define X509_verify_cert_ok(value) (value == X509_V_OK)
@@ -2158,11 +2150,38 @@ C_ARGS:
 
 Crypt::OpenSSL3::X509::Algorithm X509_ALGOR_dup(Crypt::OpenSSL3::X509::Algorithm alg)
 
-bool X509_ALGOR_set(Crypt::OpenSSL3::X509::Algorithm alg, Crypt::OpenSSL3::ASN1::Object aobj)
-C_ARGS: alg, ASN1_OBJECT_dup(aobj), V_ASN1_UNDEF, NULL
+bool X509_ALGOR_set(Crypt::OpenSSL3::X509::Algorithm alg, Crypt::OpenSSL3::ASN1::Object aobj, Crypt::OpenSSL3::ASN1::Value a = NULL);
+INIT:
+	int type = V_ASN1_UNDEF;
+	void* value = NULL;
+	if (a) {
+		type = ASN1_TYPE_get(a);
+		if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN)
+			value = a->value.ptr;
+		else if (type == V_ASN1_OBJECT)
+			value = OBJ_dup(a->value.object);
+		else
+			value = ASN1_STRING_dup(a->value.ia5string);
+	}
+C_ARGS: alg, ASN1_OBJECT_dup(aobj), type, value
 
-void X509_ALGOR_get(Crypt::OpenSSL3::X509::Algorithm alg, OUTLIST Crypt::OpenSSL3::ASN1::Object paobj)
-C_ARGS: (const ASN1_OBJECT**)&paobj, NULL, NULL, alg
+void X509_ALGOR_get(Crypt::OpenSSL3::X509::Algorithm alg)
+PPCODE:
+	const ASN1_OBJECT* aobj;
+	int type = V_ASN1_UNDEF;
+	const void* aval = NULL;
+	X509_ALGOR_get0(&aobj, &type, &aval, alg);
+	if (aobj)
+		mXPUSHs(make_ASN1_OBJECT(aTHX_ ASN1_OBJECT_dup(aobj)));
+	else
+		XPUSHs(&PL_sv_undef);
+	if (type == V_ASN1_UNDEF)
+		XPUSHs(&PL_sv_undef);
+	else {
+		ASN1_TYPE* val = ASN1_TYPE_new();
+		ASN1_TYPE_set1(val, type, aval);
+		mXPUSHs(make_ASN1_TYPE(aTHX_ val));
+	}
 
 void X509_ALGOR_set_md(Crypt::OpenSSL3::X509::Algorithm alg, Crypt::OpenSSL3::MD md)
 
