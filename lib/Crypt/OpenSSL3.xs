@@ -4364,7 +4364,10 @@ int EVP_CIPHER_get_iv_length(Crypt::OpenSSL3::Cipher e)
 
 unsigned long EVP_CIPHER_get_mode(Crypt::OpenSSL3::Cipher e)
 
-int EVP_CIPHER_get_type(Crypt::OpenSSL3::Cipher cipher)
+Crypt::OpenSSL3::NID EVP_CIPHER_get_type(Crypt::OpenSSL3::Cipher cipher)
+POSTCALL:
+	if (RETVAL == NID_undef)
+		XSRETURN_UNDEF;
 
 bool EVP_CIPHER_is_a(Crypt::OpenSSL3::Cipher cipher, const char *name)
 
@@ -4661,7 +4664,10 @@ int EVP_MD_CTX_get_size(Crypt::OpenSSL3::MD::Context ctx)
 
 int EVP_MD_CTX_get_block_size(Crypt::OpenSSL3::MD::Context ctx)
 
-int EVP_MD_CTX_get_type(Crypt::OpenSSL3::MD::Context ctx)
+Crypt::OpenSSL3::NID EVP_MD_CTX_get_type(Crypt::OpenSSL3::MD::Context ctx)
+POSTCALL:
+	if (RETVAL == NID_undef)
+		XSRETURN_UNDEF;
 
 
 
