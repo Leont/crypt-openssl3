@@ -51,6 +51,8 @@ use Crypt::OpenSSL3;
 
 =method get_authority_serial
 
+=method get_basic_constraints
+
 =method get_ct_precert_scts
 
 =method get_default_cert_dir
@@ -124,6 +126,8 @@ use Crypt::OpenSSL3;
 =method read_pem
 
 =method self_signed
+
+=method set_basic_constraints
 
 =method set_ct_precert_scts
 

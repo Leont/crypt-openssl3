@@ -210,6 +210,13 @@ EDIPARTYNAME* EDIPARTYNAME_dup(EDIPARTYNAME* orig) {
 }
 DUPLICATING_TYPE(EDIPARTYNAME, X509__EDIPartyName, X509::EDIPartyName)
 DUPLICATING_TYPE(GENERAL_NAME, X509__GeneralName, X509::GeneralName)
+BASIC_CONSTRAINTS* BASIC_CONSTRAINTS_dup(BASIC_CONSTRAINTS* orig) {
+	BASIC_CONSTRAINTS* result = BASIC_CONSTRAINTS_new();
+	result->ca = orig->ca;
+	result->pathlen = ASN1_INTEGER_dup(orig->pathlen);
+	return result;
+}
+DUPLICATING_TYPE(BASIC_CONSTRAINTS, X509__BasicConstraints, X509::BasicConstraints)
 typedef long Crypt__OpenSSL3__X509__VerifyResult;
 #define CTLOG_STORE_dup(s) NULL
 DUPLICATING_TYPE(CTLOG_STORE, X509__Transparency__Log__Store, X509::Transparency::Log::Store)
@@ -991,6 +998,7 @@ Crypt::OpenSSL3::X509::Algorithm	T_MAGICEXT
 Crypt::OpenSSL3::X509::VerifyResult T_INTOBJ
 Crypt::OpenSSL3::X509::EDIPartyName	T_MAGICEXT
 Crypt::OpenSSL3::X509::GeneralName	T_MAGICEXT
+Crypt::OpenSSL3::X509::BasicConstraints	T_MAGICEXT
 Crypt::OpenSSL3::X509::Extension	T_MAGICEXT
 Crypt::OpenSSL3::X509::Attribute	T_MAGICEXT
 Crypt::OpenSSL3::X509::VerifyParam	T_MAGICEXT
@@ -1792,6 +1800,16 @@ unsigned long X509_subject_name_hash(Crypt::OpenSSL3::X509 x)
 
 unsigned long X509_issuer_name_hash(Crypt::OpenSSL3::X509 x)
 
+Crypt::OpenSSL3::X509::BasicConstraints X509_get_basic_constraints(Crypt::OpenSSL3::X509 x)
+CODE:
+	RETVAL = X509_get_ext_d2i(x, NID_basic_constraints, NULL, NULL);
+OUTPUT: RETVAL
+
+bool X509_set_basic_constraints(Crypt::OpenSSL3::X509 x, Crypt::OpenSSL3::X509::BasicConstraints constraints, int flags = X509V3_ADD_DEFAULT)
+CODE:
+	RETVAL = X509_add1_ext_i2d(x, NID_basic_constraints, constraints, TRUE, flags);
+OUTPUT: RETVAL
+
 void X509_get_ct_precert_scts(Crypt::OpenSSL3::X509 x)
 PPCODE:
 	STACK_OF(SCT)* scts = X509_get_ext_d2i(x, NID_ct_precert_scts, NULL, NULL);
@@ -2207,6 +2225,34 @@ CODE:
 		RETVAL = &PL_sv_undef;
 OUTPUT: RETVAL
 
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::BasicConstraints	PREFIX = BASIC_CONSTRAINTS_
+
+Crypt::OpenSSL3::X509::BasicConstraints BASIC_CONSTRAINTS_new(class)
+C_ARGS:
+
+bool BASIC_CONSTRAINTS_get_ca(Crypt::OpenSSL3::X509::BasicConstraints bc)
+CODE:
+	RETVAL = bc->ca;
+OUTPUT: RETVAL
+
+void BASIC_CONSTRAINTS_set_ca(Crypt::OpenSSL3::X509::BasicConstraints bc, bool new_ca)
+CODE:
+	bc->ca = new_ca;
+
+const ASN1_INTEGER* BASIC_CONSTRAINTS_get_pathlen(Crypt::OpenSSL3::X509::BasicConstraints bc)
+CODE:
+	if (bc->pathlen)
+		RETVAL = bc->pathlen;
+	else
+		XSRETURN_UNDEF;
+OUTPUT: RETVAL
+
+void BASIC_CONSTRAINTS_set_pathlen(Crypt::OpenSSL3::X509::BasicConstraints bc, IV new_pathlen)
+CODE:
+	if (!bc->pathlen)
+		bc->pathlen = ASN1_INTEGER_new();
+	ASN1_INTEGER_set_int64(bc->pathlen, new_pathlen);
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Attribute	PREFIX = X509_ATTRIBUTE_
 
