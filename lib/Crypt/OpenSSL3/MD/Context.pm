@@ -17,8 +17,6 @@ use Crypt::OpenSSL3;
 
 =method copy
 
-=method ctrl
-
 =method dup
 
 =method final

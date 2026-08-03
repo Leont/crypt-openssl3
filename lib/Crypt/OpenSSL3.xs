@@ -4576,8 +4576,6 @@ bool EVP_CIPHER_CTX_set_padding(Crypt::OpenSSL3::Cipher::Context ctx, int paddin
 
 bool EVP_CIPHER_CTX_set_key_length(Crypt::OpenSSL3::Cipher::Context ctx, int keylen)
 
-int EVP_CIPHER_CTX_ctrl(Crypt::OpenSSL3::Cipher::Context ctx, int cmd, int p1, char *p2)
-
 NO_OUTPUT int EVP_CIPHER_CTX_rand_key(Crypt::OpenSSL3::Cipher::Context ctx, OUTLIST SV* key)
 INIT:
 	size_t size = EVP_CIPHER_CTX_key_length(ctx);
@@ -4758,8 +4756,6 @@ CODE:
 	GENERATE_GET_PARAM(EVP_MD_CTX, ctx, name)
 OUTPUT: RETVAL
 
-
-void EVP_MD_CTX_ctrl(Crypt::OpenSSL3::MD::Context ctx, int cmd, int p1, char* p2);
 
 void EVP_MD_CTX_set_flags(Crypt::OpenSSL3::MD::Context ctx, int flags)
 
