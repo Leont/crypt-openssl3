@@ -159,6 +159,16 @@ DUPLICATING_TYPE(BN, BigNum, BigNum);
 #define BN_CTX_dup(old) BN_CTX_new()
 DUPLICATING_TYPE(BN_CTX, BigNum__Context, BigNum::Context)
 
+static void* ASN1_VALUE_dup(int type, void* value) {
+    if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN) {
+		return value;
+    } else if (type == V_ASN1_OBJECT) {
+        return OBJ_dup(value);
+    } else {
+        return ASN1_STRING_dup(value);
+    }
+}
+
 ASN1_TYPE* ASN1_TYPE_dup(ASN1_TYPE* a) {
 	if (!a)
 		return NULL;
@@ -2257,24 +2267,39 @@ CODE:
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Attribute	PREFIX = X509_ATTRIBUTE_
 
 
-Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_create(class, Crypt::OpenSSL3::NID nid, int atrtype, char *value)
-C_ARGS: nid, atrtype, value
+Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_create(class, Crypt::OpenSSL3::NID nid, Crypt::OpenSSL3::ASN1::Value type)
+C_ARGS: nid, ASN1_TYPE_get(type), ASN1_VALUE_dup(ASN1_TYPE_get(type), type->value.ptr)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_create_by_NID(class, Crypt::OpenSSL3::NID nid, int atrtype, const char *data, int length(data))
 C_ARGS: NULL, nid, atrtype, data, XSauto_length_of_data
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_create_by_OBJ(class, Crypt::OpenSSL3::ASN1::Object obj, int atrtype, const char *data, int length(data))
 C_ARGS: NULL, obj, atrtype, data, XSauto_length_of_data
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_create_by_txt(class, const char *atrname, int type, const unsigned char *bytes, int length(bytes))
 C_ARGS: NULL, atrname, type, bytes, XSauto_length_of_bytes
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool X509_ATTRIBUTE_set_object(Crypt::OpenSSL3::X509::Attribute attr, Crypt::OpenSSL3::ASN1::Object obj)
 
 bool X509_ATTRIBUTE_set_data(Crypt::OpenSSL3::X509::Attribute attr, int attrtype, const char *data, int length(data))
 
-const char *X509_ATTRIBUTE_get_data(Crypt::OpenSSL3::X509::Attribute attr, int idx, int atrtype)
+ASN1_BIT_STRING *X509_ATTRIBUTE_get_data(Crypt::OpenSSL3::X509::Attribute attr, int idx, int atrtype)
 C_ARGS: attr, idx, atrtype, NULL
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 PrintRet X509_ATTRIBUTE_count(Crypt::OpenSSL3::X509::Attribute attr)
 
