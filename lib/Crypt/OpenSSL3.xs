@@ -2410,11 +2410,51 @@ POSTCALL:
 	if (RETVAL)
 		set_buffer_length(hash, len);
 
-bool X509_NAME_add_entry_by_txt(Crypt::OpenSSL3::X509::Name name, const char *field, int type, const unsigned char *bytes, int len, int loc, int set)
+bool X509_NAME_add_entry_by_txt(Crypt::OpenSSL3::X509::Name name, const char *field, SV* data, int loc, int set)
+	const char* bytes;
+	int type, len;
+	size_t strlen;
+INIT:
+	if (SvUTF8(data)) {
+		type = MBSTRING_UTF8;
+		bytes = SvPVutf8(data, strlen);
+	} else {
+		type = MBSTRING_ASC;
+		bytes = SvPVbyte(data, strlen);
+	}
+	len = strlen;
+C_ARGS: name, field, type, bytes, len, loc, set
 
-bool X509_NAME_add_entry_by_OBJ(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::ASN1::Object obj, int type, const unsigned char *bytes, int length(bytes), int loc, int set)
 
-bool X509_NAME_add_entry_by_NID(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::NID nid, int type, const unsigned char *bytes, int len, int loc, int set)
+bool X509_NAME_add_entry_by_OBJ(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::ASN1::Object obj, SV* data, int loc, int set)
+	const char* bytes;
+	int type, len;
+	size_t strlen;
+INIT:
+	if (SvUTF8(data)) {
+		type = MBSTRING_UTF8;
+		bytes = SvPVutf8(data, strlen);
+	} else {
+		type = MBSTRING_ASC;
+		bytes = SvPVbyte(data, strlen);
+	}
+	len = strlen;
+C_ARGS: name, obj, type, bytes, len, loc, set
+
+bool X509_NAME_add_entry_by_NID(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::NID nid, SV* data, int loc, int set)
+	const char* bytes;
+	int type, len;
+	size_t strlen;
+INIT:
+	if (SvUTF8(data)) {
+		type = MBSTRING_UTF8;
+		bytes = SvPVutf8(data, strlen);
+	} else {
+		type = MBSTRING_ASC;
+		bytes = SvPVbyte(data, strlen);
+	}
+	len = strlen;
+C_ARGS: name, nid, type, bytes, len, loc, set
 
 bool X509_NAME_add_entry(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::X509::Name::Entry ne, int loc, int set)
 
