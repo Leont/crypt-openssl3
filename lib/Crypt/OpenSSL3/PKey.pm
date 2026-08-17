@@ -80,8 +80,6 @@ A C<PKey> can be any kind of asymmetric key. This is a fat interface: no single 
 
 =method get_bits
 
-=method get_bn_param
-
 =method get_default_digest_name
 
 =method get_default_digest_nid
@@ -98,10 +96,6 @@ A C<PKey> can be any kind of asymmetric key. This is a fat interface: no single 
 
 =method get_id
 
-=method get_int_param
-
-=method get_octet_string_param
-
 =method get_param
 
 =method get_raw_private_key
@@ -112,11 +106,7 @@ A C<PKey> can be any kind of asymmetric key. This is a fat interface: no single 
 
 =method get_size
 
-=method get_size_t_param
-
 =method get_type_name
-
-=method get_utf8_string_param
 
 =method is_a
 
@@ -128,23 +118,13 @@ A C<PKey> can be any kind of asymmetric key. This is a fat interface: no single 
 
 =method print_public
 
-=method set_bn_param
-
 =method set_encoded_public_key
 
-=method set_int_param
-
-=method set_octet_string_param
-
 =method set_params
-
-=method set_size_t_param
 
 =method set_type
 
 =method set_type_str
-
-=method set_utf8_string_param
 
 =method todata
 

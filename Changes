@@ -9,6 +9,7 @@ Revision history for Crypt-OpenSSL3
           - Add algorithm parameter support to X509::Algorithm
           - Add BasicConstraints class
           - Remove ctrl methods from MD and Cipher contexts
+          - Remove typed param methods from PKey
 
 0.010     2026-07-04 16:49:07+02:00 Europe/Brussels
           - Change license to Apache 2.0
