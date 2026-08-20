@@ -4540,7 +4540,7 @@ CODE:
 	}
 OUTPUT: RETVAL
 
-NO_OUTPUT int EVP_CIPHER_CTX_update(Crypt::OpenSSL3::Cipher::Context ctx, const unsigned char* input, size_t length(input), OUTLIST SV* output)
+NO_OUTPUT int EVP_CIPHER_CTX_update(Crypt::OpenSSL3::Cipher::Context ctx, const unsigned char* input, int length(input), OUTLIST SV* output)
 INIT:
 	int outl = XSauto_length_of_input + EVP_CIPHER_CTX_get_block_size(ctx);
 	unsigned char* ptr = make_buffer(&output, outl);
