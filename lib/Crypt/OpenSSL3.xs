@@ -370,7 +370,7 @@ ASN1_INTEGER* S_ASN1_INTEGER_from_SV(pTHX_ SV* value) {
 #define ASN1_TYPE_get_type ASN1_TYPE_get
 SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
 	int type = ASN1_TYPE_get(a);
-	if (type == V_ASN1_NULL)
+	if (type == V_ASN1_NULL || type == V_ASN1_UNDEF || type == V_ASN1_EOC)
 		return &PL_sv_undef;
 	else if (type == V_ASN1_BOOLEAN)
 		return boolSV(a->value.boolean);
