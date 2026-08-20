@@ -402,7 +402,6 @@ SV* S_ASN1_TYPE_get_value(pTHX_ ASN1_TYPE* a) {
 #define X509_get_distinguishing_id X509_get0_distinguishing_id
 #define X509_set_distinguishing_id X509_set0_distinguishing_id
 #define X509_EXTENSION_get_data X509_EXTENSION_get_data
-#define X509_ATTRIBUTE_get_data X509_ATTRIBUTE_get0_data
 #define X509_ATTRIBUTE_set_data X509_ATTRIBUTE_set1_data
 #define X509_ATTRIBUTE_set_object X509_ATTRIBUTE_set1_object
 #undef X509_NAME_hash
@@ -2300,11 +2299,23 @@ bool X509_ATTRIBUTE_set_object(Crypt::OpenSSL3::X509::Attribute attr, Crypt::Ope
 
 bool X509_ATTRIBUTE_set_data(Crypt::OpenSSL3::X509::Attribute attr, int attrtype, const char *data, int length(data))
 
-ASN1_BIT_STRING *X509_ATTRIBUTE_get_data(Crypt::OpenSSL3::X509::Attribute attr, int idx, int atrtype)
-C_ARGS: attr, idx, atrtype, NULL
-POSTCALL:
-	if (!RETVAL)
-		XSRETURN_UNDEF;
+SV* X509_ATTRIBUTE_get_data(Crypt::OpenSSL3::X509::Attribute attr, int idx, int type)
+CODE:
+	void* ptr = X509_ATTRIBUTE_get0_data(attr, idx, type, NULL);
+	if (!ptr)
+		RETVAL = &PL_sv_undef;
+	else if (type == V_ASN1_OBJECT)
+		RETVAL = make_ASN1_OBJECT(aTHX_ ASN1_OBJECT_dup((ASN1_OBJECT*)ptr));
+	else if (type == V_ASN1_INTEGER || type == V_ASN1_ENUMERATED)
+		RETVAL = ASN1_INTEGER_to_SV((ASN1_INTEGER*)ptr);
+	else if (type == V_ASN1_SEQUENCE || type == V_ASN1_SET) {
+		SV* internal = ASN1_STRING_to_SV(type, (ASN1_STRING*)ptr);
+		SV* result = ASN1_DECODER_new(internal);
+		SvREFCNT_dec(internal);
+		RETVAL = result;
+	} else
+		RETVAL = ASN1_STRING_to_SV(type, (ASN1_STRING*)ptr);
+OUTPUT: RETVAL
 
 PrintRet X509_ATTRIBUTE_count(Crypt::OpenSSL3::X509::Attribute attr)
 
