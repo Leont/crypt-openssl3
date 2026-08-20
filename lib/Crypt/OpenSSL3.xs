@@ -886,14 +886,14 @@ static ASN1_INTEGER* TS_RESP_CTX_serial_callback(struct TS_resp_ctx* ctx, void* 
 	SAVETMPS;
 	PUSHMARK(sp);
 	int ret = call_sv(callback, G_SCALAR | G_EVAL);
-	if (ret != 1) {
+	SPAGAIN;
+	SV* returnee = ret > 0 ? POPs : NULL;
+	ASN1_INTEGER* result = NULL;
+	if (SvTRUE(ERRSV) || !returnee)
 		TS_RESP_CTX_set_status_info(ctx, TS_STATUS_REJECTION, "Error during serial number generation");
-		FREETMPS;
-		LEAVE;
-		return NULL;
-	}
-	SV* returnee = POPs;
-	ASN1_INTEGER* result = ASN1_INTEGER_from_SV(returnee);
+	else
+		result = ASN1_INTEGER_from_SV(returnee);
+	PUTBACK;
 	FREETMPS;
 	LEAVE;
 	return result;
@@ -902,25 +902,26 @@ static ASN1_INTEGER* TS_RESP_CTX_serial_callback(struct TS_resp_ctx* ctx, void* 
 static int TS_RESP_CTX_time_callback(struct TS_resp_ctx* ctx, void* data, long *sec, long *usec) {
 	dTHX;
 	dSP;
+	ssize_t ax = SP - PL_stack_base + 1;
 
 	SV* callback = (SV*)data;
 	ENTER;
 	SAVETMPS;
 	PUSHMARK(sp);
 	int ret = call_sv(callback, G_LIST | G_EVAL);
-	if (ret != 1 && ret != 2) {
+	SPAGAIN;
+	int result = 0;
+	if (SvTRUE(ERRSV) || ret == 0) {
 		TS_RESP_CTX_set_status_info(ctx, TS_STATUS_REJECTION, "Time is not available");
 		TS_RESP_CTX_add_failure_info(ctx, TS_INFO_TIME_NOT_AVAILABLE);
-		FREETMPS;
-		LEAVE;
-		return 0;
+	} else {
+		*usec = ret == 2 ? SvIV(ST(1)) : 0;
+		*sec = SvIV(ST(0));
+		result = 1;
 	}
-
-	*usec = ret == 2 ? POPi : 0;
-	*sec = POPi;
 	FREETMPS;
 	LEAVE;
-	return 1;
+	return result;
 }
 
 typedef int Bool;
@@ -4205,6 +4206,7 @@ POSTCALL:
 
 Crypt::OpenSSL3::Timestamp::Response TS_RESP_CTX_create_response(Crypt::OpenSSL3::Timestamp::Responder ctx, Crypt::OpenSSL3::BIO req_bio)
 POSTCALL:
+	SPAGAIN;
 	if (RETVAL)
 		RETVAL = TS_RESP_dup(RETVAL);
 
