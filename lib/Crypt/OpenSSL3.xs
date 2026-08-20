@@ -5636,7 +5636,8 @@ CODE:
 	unsigned char* enc_ptr = make_buffer(&enc, enc_length);
 	size_t ct_length = OSSL_HPKE_get_ciphertext_size(*suite, pt_length);
 	unsigned char* ct_ptr = make_buffer(&ct, ct_length);
-	int retval = OSSL_HPKE_get_grease_value(suite, suite, enc_ptr, &enc_length, ct_ptr, ct_length, NULL, propq);
+	OSSL_HPKE_SUITE out;
+	int retval = OSSL_HPKE_get_grease_value(suite, &out, enc_ptr, &enc_length, ct_ptr, ct_length, NULL, propq);
 	if (retval) {
 		set_buffer_length(enc, enc_length);
 		set_buffer_length(ct, ct_length);
