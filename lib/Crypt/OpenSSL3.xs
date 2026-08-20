@@ -3121,7 +3121,15 @@ int SSL_CTX_get_min_proto_version(Crypt::OpenSSL3::SSL::Context ctx)
 
 int SSL_CTX_get_max_proto_version(Crypt::OpenSSL3::SSL::Context ctx)
 
-bool SSL_CTX_set_alpn_protos(Crypt::OpenSSL3::SSL::Context ctx, const unsigned char *protos, unsigned int length(protos))
+bool SSL_CTX_set_alpn_protos(Crypt::OpenSSL3::SSL::Context ctx , ...)
+CODE:
+	SV* buffer = sv_2mortal(newSVpvs(""));
+	static const char pattern[] = "(C/a)*";
+	packlist(buffer, pattern, pattern + sizeof pattern - 1, &ST(1), &ST(items));
+	STRLEN raw_len;
+	const char* raw = SvPVbyte(buffer, raw_len);
+	RETVAL = !SSL_CTX_set_alpn_protos(ctx, (unsigned char*)raw, raw_len);
+OUTPUT: RETVAL
 
 Crypt::OpenSSL3::X509::Store SSL_CTX_get_cert_store(Crypt::OpenSSL3::SSL::Context ctx)
 POSTCALL:
@@ -3345,7 +3353,7 @@ CODE:
 	packlist(buffer, pattern, pattern + sizeof pattern - 1, &ST(1), &ST(items));
 	STRLEN raw_len;
 	const char* raw = SvPVbyte(buffer, raw_len);
-	RETVAL = SSL_set_alpn_protos(ssl, (unsigned char*)raw, raw_len);
+	RETVAL = !SSL_set_alpn_protos(ssl, (unsigned char*)raw, raw_len);
 OUTPUT: RETVAL
 
 bool SSL_use_certificate(Crypt::OpenSSL3::SSL ssl, Crypt::OpenSSL3::X509 x)
