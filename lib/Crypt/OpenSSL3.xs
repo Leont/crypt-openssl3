@@ -1110,14 +1110,18 @@ T_ASN1_INTEGER
 T_ASN1_TIME
 	{
 	struct tm tm;
-	ASN1_TIME_to_tm($var, &tm);
-	$arg = newSViv(timegm(&tm));
+	if (ASN1_TIME_to_tm($var, &tm))
+		sv_setiv($arg, timegm(&tm));
+	else
+		sv_setsv($arg, &PL_sv_undef);
 	}
 T_ASN1_GENERALIZEDTIME
 	{
 	struct tm tm;
-	ASN1_TIME_to_tm($var, &tm);
-	$arg = newSViv(timegm(&tm));
+	if (ASN1_TIME_to_tm($var, &tm))
+		sv_setiv($arg, timegm(&tm));
+	else
+		sv_setsv($arg, &PL_sv_undef);
 	}
 T_TIMEVAL
 	sv_setnv($arg, $var.tv_sec + $var.tv_usec / 1000000.0);
