@@ -1403,6 +1403,8 @@ POSTCALL:
 NO_OUTPUT int BN_bn2binpad(Crypt::OpenSSL3::BigNum a, OUTLIST SV* out, int tolen = BN_num_bytes(a))
 INTERFACE: BN_bn2binpad  BN_bn2lebinpad  BN_bn2nativepad
 INIT:
+	if (tolen < 0)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&out, tolen);
 C_ARGS: a, ptr, tolen
 POSTCALL:
@@ -1417,6 +1419,8 @@ C_ARGS: s, XSauto_length_of_s, NULL
 NO_OUTPUT int BN_signed_bn2lebin(Crypt::OpenSSL3::BigNum a, OUTLIST SV* out, int tolen = BN_num_bytes(a))
 INTERFACE: BN_signed_bn2bin  BN_signed_bn2lebin  BN_signed_bn2native
 INIT:
+	if (tolen < 0)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&out, tolen);
 C_ARGS: a, ptr, tolen
 POSTCALL:
@@ -1454,8 +1458,8 @@ C_ARGS: a, ptr
 POSTCALL:
 	set_buffer_length(out, RETVAL);
 
-Crypt::OpenSSL3::BigNum BN_mpi2bn(unsigned char *s, int len)
-C_ARGS: s, len, NULL
+Crypt::OpenSSL3::BigNum BN_mpi2bn(unsigned char *s, int length(s))
+C_ARGS: s, XSauto_length_of_s, NULL
 
 bool BN_check_prime(Crypt::OpenSSL3::BigNum p, Crypt::OpenSSL3::BigNum::Context ctx)
 C_ARGS: p, ctx, NULL
@@ -2734,9 +2738,9 @@ bool X509_REQ_add_attr(Crypt::OpenSSL3::X509::Request req, Crypt::OpenSSL3::X509
 
 bool X509_REQ_add_attr_by_OBJ(Crypt::OpenSSL3::X509::Request req, Crypt::OpenSSL3::ASN1::Object obj, int type, const unsigned char *bytes, int length(bytes))
 
-bool X509_REQ_add_attr_by_NID(Crypt::OpenSSL3::X509::Request req, Crypt::OpenSSL3::NID nid, int type, const unsigned char *bytes, int len)
+bool X509_REQ_add_attr_by_NID(Crypt::OpenSSL3::X509::Request req, Crypt::OpenSSL3::NID nid, int type, const unsigned char *bytes, int length(bytes))
 
-bool X509_REQ_add_attr_by_txt(Crypt::OpenSSL3::X509::Request req, const char *attrname, int type, const unsigned char *bytes, int len)
+bool X509_REQ_add_attr_by_txt(Crypt::OpenSSL3::X509::Request req, const char *attrname, int type, const unsigned char *bytes, int length(bytes))
 
 void X509_REQ_get_extensions(Crypt::OpenSSL3::X509::Request req)
 PPCODE:
@@ -4364,7 +4368,7 @@ POSTCALL:
 	if (RETVAL)
 		set_buffer_length(buffer, outlen);
 
-int EVP_RAND_reseed(Crypt::OpenSSL3::Random::Context ctx, int prediction_resistance, const unsigned char *ent, size_t length(ent), const unsigned char *addin, size_t addin_len)
+int EVP_RAND_reseed(Crypt::OpenSSL3::Random::Context ctx, int prediction_resistance, const unsigned char *ent, size_t length(ent), const unsigned char *addin, size_t length(addin))
 
 NO_OUTPUT int EVP_RAND_nonce(Crypt::OpenSSL3::Random::Context ctx, OUTLIST SV* buffer, size_t outlen)
 INIT:
