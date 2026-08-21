@@ -206,6 +206,7 @@ static int ASN1_DECODER_dup(pTHX_ MAGIC* mg, CLONE_PARAMS* params) {
 	STRLEN len;
 	buffer->begin = SvPVbyte(mg->mg_obj, len);
 	buffer->ptr = buffer->begin + used;
+	buffer->end = buffer->begin + len;
 	return 0;
 }
 
@@ -228,6 +229,7 @@ EDIPARTYNAME* EDIPARTYNAME_dup(EDIPARTYNAME* orig) {
 	EDIPARTYNAME* result = EDIPARTYNAME_new();
 	result->nameAssigner = ASN1_STRING_dup(orig->nameAssigner);
 	result->partyName = ASN1_STRING_dup(orig->partyName);
+	return result;
 }
 DUPLICATING_TYPE(EDIPARTYNAME, X509__EDIPartyName, X509::EDIPartyName)
 DUPLICATING_TYPE(GENERAL_NAME, X509__GeneralName, X509::GeneralName)
@@ -848,7 +850,7 @@ static SV* S_make_param_scalar(pTHX_ OSSL_PARAM* iter) {
 		return newSVpvn((const char*)iter->data, iter->data_size);
 	}
 
-	return NULL;
+	return &PL_sv_undef;
 }
 #define make_param_scalar(params) S_make_param_scalar(aTHX_ params)
 
