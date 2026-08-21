@@ -4881,12 +4881,15 @@ bool EVP_MD_CTX_update(Crypt::OpenSSL3::MD::Context ctx, const char *d, size_t l
 
 NO_OUTPUT bool EVP_MD_CTX_final(Crypt::OpenSSL3::MD::Context ctx, OUTLIST SV* digest)
 INIT:
-	unsigned int size = EVP_MD_CTX_size(ctx);
-	unsigned char* ptr = make_buffer(&digest , size);
-C_ARGS: ctx, ptr, &size
+	int size = EVP_MD_CTX_size(ctx);
+	if (size < 0)
+		XSRETURN_UNDEF;
+	unsigned int out;
+	unsigned char* ptr = make_buffer(&digest, size);
+C_ARGS: ctx, ptr, &out
 POSTCALL:
 	if (RETVAL)
-		set_buffer_length(digest, size);
+		set_buffer_length(digest, out);
 
 NO_OUTPUT bool EVP_MD_CTX_final_xof(Crypt::OpenSSL3::MD::Context ctx, OUTLIST SV* digest, size_t outlen)
 INIT:
