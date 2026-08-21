@@ -992,6 +992,7 @@ const ASN1_UTF8STRING* T_ASN1_STRING
 ASN1_INTEGER* T_ASN1_INTEGER
 const ASN1_INTEGER* T_ASN1_INTEGER
 ASN1_TIME* T_ASN1_TIME
+ASN1_GENERALIZEDTIME* T_ASN1_GENERALIZEDTIME
 const ASN1_GENERALIZEDTIME* T_ASN1_GENERALIZEDTIME
 
 Crypt::OpenSSL3::Random T_MAGICEXT
@@ -1804,8 +1805,6 @@ POSTCALL:
 
 ASN1_TIME* X509_get_notBefore(Crypt::OpenSSL3::X509 x)
 INTERFACE: X509_get_notBefore X509_get_notAfter
-POSTCALL:
-	RETVAL = ASN1_TIME_dup(RETVAL);
 
 bool X509_set_notBefore(Crypt::OpenSSL3::X509 x, ASN1_TIME* tm)
 INTERFACE: X509_set_notBefore  X509_set_notAfter
@@ -1848,6 +1847,8 @@ unsigned long X509_issuer_name_hash(Crypt::OpenSSL3::X509 x)
 Crypt::OpenSSL3::X509::BasicConstraints X509_get_basic_constraints(Crypt::OpenSSL3::X509 x)
 CODE:
 	RETVAL = X509_get_ext_d2i(x, NID_basic_constraints, NULL, NULL);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 OUTPUT: RETVAL
 
 bool X509_set_basic_constraints(Crypt::OpenSSL3::X509 x, Crypt::OpenSSL3::X509::BasicConstraints constraints, int flags = X509V3_ADD_DEFAULT)
@@ -1878,6 +1879,9 @@ POSTCALL:
 
 ASN1_OCTET_STRING* X509_digest_sig(Crypt::OpenSSL3::X509 cert)
 C_ARGS: cert, NULL, NULL
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 CLEANUP:
 	ASN1_OCTET_STRING_free(RETVAL);
 
@@ -1890,7 +1894,14 @@ void X509_set_distinguishing_id(Crypt::OpenSSL3::X509 x, ASN1_OCTET_STRING* dist
 
 bool X509_check_ca(Crypt::OpenSSL3::X509 cert)
 
-bool X509_check_host(Crypt::OpenSSL3::X509 cert, const char *name, size_t length(name), unsigned int flags, OUTLIST char *peername)
+NO_OUTPUT bool X509_check_host(Crypt::OpenSSL3::X509 cert, const char *name, size_t length(name), unsigned int flags, OUTLIST char *peername)
+INIT:
+	peername = NULL;
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
+CLEANUP:
+	OPENSSL_free(peername);
 
 bool X509_check_email(Crypt::OpenSSL3::X509 cert, const char *address, size_t length(address), unsigned int flags)
 
@@ -1972,6 +1983,9 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Extension X509_delete_ext(Crypt::OpenSSL3::X509 x, int loc)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 int X509_add_ext(Crypt::OpenSSL3::X509 x, Crypt::OpenSSL3::X509::Extension ex, int loc = -1)
 
@@ -2108,6 +2122,9 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 ASN1_UTF8STRING* EDIPARTYNAME_get_party_name(Crypt::OpenSSL3::X509::EDIPartyName edi)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 SV* EDIPARTYNAME_to_string(Crypt::OpenSSL3::X509::EDIPartyName edi)
 
@@ -2403,7 +2420,7 @@ CLEANUP:
 Crypt::OpenSSL3::ASN1::Object X509_EXTENSION_get_object(Crypt::OpenSSL3::X509::Extension ex)
 CODE:
 	const ASN1_OBJECT* ret = X509_EXTENSION_get_object(ex);
-	RETVAL = ASN1_OBJECT_dup(RETVAL);
+	RETVAL = ASN1_OBJECT_dup(ret);
 OUTPUT: RETVAL
 
 bool X509_EXTENSION_get_critical(Crypt::OpenSSL3::X509::Extension ex)
@@ -2696,6 +2713,8 @@ PPCODE:
 	CSTACK_TO_STACK(X509, stack);
 
 void X509_STORE_CTX_set_verified_chain(Crypt::OpenSSL3::X509::Store::Context ctx, STACK_OF(X509)* chain)
+INIT:
+	STACK_MEMBER_UPREF(X509, chain);
 
 bool X509_STORE_CTX_set_default(Crypt::OpenSSL3::X509::Store::Context ctx, const char *name)
 
@@ -2801,7 +2820,9 @@ POSTCALL:
 
 Crypt::OpenSSL3::X509::Attribute X509_REQ_get_attr(Crypt::OpenSSL3::X509::Request req, int loc)
 POSTCALL:
-	if (!RETVAL)
+	if (RETVAL)
+		RETVAL = X509_ATTRIBUTE_dup(RETVAL);
+	else
 		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::X509::Attribute X509_REQ_delete_attr(Crypt::OpenSSL3::X509::Request req, int loc)
@@ -2915,14 +2936,14 @@ Crypt::OpenSSL3::X509::Transparency::Evaluator CT_POLICY_EVAL_CTX_new(class, con
 C_ARGS: NULL, propq
 
 Crypt::OpenSSL3::X509 CT_POLICY_EVAL_CTX_get_cert(Crypt::OpenSSL3::X509::Transparency::Evaluator ctx)
+INTERFACE: CT_POLICY_EVAL_CTX_get_cert CT_POLICY_EVAL_CTX_get_issuer
 POSTCALL:
-	X509_up_ref(RETVAL);
+	if (RETVAL)
+		X509_up_ref(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 bool CT_POLICY_EVAL_CTX_set_cert(Crypt::OpenSSL3::X509::Transparency::Evaluator ctx, Crypt::OpenSSL3::X509 cert)
-
-Crypt::OpenSSL3::X509 CT_POLICY_EVAL_CTX_get_issuer(Crypt::OpenSSL3::X509::Transparency::Evaluator ctx)
-POSTCALL:
-	X509_up_ref(RETVAL);
 
 bool CT_POLICY_EVAL_CTX_set_issuer(Crypt::OpenSSL3::X509::Transparency::Evaluator ctx, Crypt::OpenSSL3::X509 issuer)
 
@@ -3099,6 +3120,7 @@ PPCODE:
 	STACK_OF(X509)* stack = PKCS7_get0_signers(p7, certs, flags);
 	CSTACK_TO_STACK(X509, stack);
 	sk_X509_free(stack);
+	sk_X509_free(certs);
 
 Crypt::OpenSSL3::PKCS7 PKCS7_encrypt(class, STACK_OF(X509)* certs, Crypt::OpenSSL3::BIO in, Crypt::OpenSSL3::Cipher cipher, int flags, const char* propq = NULL)
 C_ARGS: certs, in, cipher, flags, NULL, propq
@@ -3107,7 +3129,10 @@ POSTCALL:
 
 bool PKCS7_decrypt(Crypt::OpenSSL3::PKCS7 p7, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::X509 cert, Crypt::OpenSSL3::BIO data, int flags)
 
-ASN1_OCTET_STRING* PKCS7_get_octet_string(Crypt::OpenSSL3::PKCS7 p7);
+ASN1_OCTET_STRING* PKCS7_get_octet_string(Crypt::OpenSSL3::PKCS7 p7)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool PKCS7_type_is_signed(Crypt::OpenSSL3::PKCS7 a)
 
@@ -3221,6 +3246,9 @@ bool SSL_CTX_use_certificate_file(Crypt::OpenSSL3::SSL::Context ctx, const char 
 bool SSL_CTX_use_certificate_chain_file(Crypt::OpenSSL3::SSL::Context ctx, const char *file)
 
 long SSL_CTX_add_extra_chain_cert(Crypt::OpenSSL3::SSL::Context ctx, Crypt::OpenSSL3::X509 x509)
+POSTCALL:
+	if (RETVAL)
+		X509_up_ref(x509);
 
 long SSL_CTX_clear_extra_chain_certs(Crypt::OpenSSL3::SSL::Context ctx)
 
@@ -3249,8 +3277,6 @@ Crypt::OpenSSL3::X509::VerifyParam SSL_CTX_get_param(Crypt::OpenSSL3::SSL::Conte
 bool SSL_CTX_set_param(Crypt::OpenSSL3::SSL::Context ctx, Crypt::OpenSSL3::X509::VerifyParam vpm);
 
 int SSL_CTX_add_client_CA(Crypt::OpenSSL3::SSL::Context ctx, Crypt::OpenSSL3::X509 cacert)
-POSTCALL:
-	X509_up_ref(cacert);
 
 bool SSL_CTX_add_session(Crypt::OpenSSL3::SSL::Context ctx, Crypt::OpenSSL3::SSL::Session c);
 
@@ -3455,8 +3481,6 @@ Crypt::OpenSSL3::X509::VerifyParam SSL_get_param(Crypt::OpenSSL3::SSL ssl)
 bool SSL_set_param(Crypt::OpenSSL3::SSL ssl, Crypt::OpenSSL3::X509::VerifyParam vpm);
 
 int SSL_add_client_CA(Crypt::OpenSSL3::SSL ssl, Crypt::OpenSSL3::X509 cacert)
-POSTCALL:
-	X509_up_ref(cacert);
 
 bool SSL_verify_client_post_handshake(Crypt::OpenSSL3::SSL ssl)
 
@@ -3546,11 +3570,15 @@ bool SSL_set_session(Crypt::OpenSSL3::SSL ssl, Crypt::OpenSSL3::SSL::Session ses
 bool SSL_session_reused(Crypt::OpenSSL3::SSL ssl)
 
 Crypt::OpenSSL3::X509 SSL_get_certificate(Crypt::OpenSSL3::SSL ssl)
-INTERFACE: SSL_get_certificate  SSL_get_peer_certificate
 POSTCALL:
 	if (RETVAL)
 		X509_up_ref(RETVAL);
 	else
+		XSRETURN_UNDEF;
+
+Crypt::OpenSSL3::X509 SSL_get_peer_certificate(Crypt::OpenSSL3::SSL ssl)
+POSTCALL:
+	if (!RETVAL)
 		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::PKey SSL_get_privatekey(Crypt::OpenSSL3::SSL ssl)
@@ -3630,10 +3658,16 @@ bool SSL_set_blocking_mode(Crypt::OpenSSL3::SSL s, int blocking)
 Success SSL_get_blocking_mode(Crypt::OpenSSL3::SSL s)
 
 Crypt::OpenSSL3::SSL SSL_new_stream(Crypt::OpenSSL3::SSL ssl, uint64_t flags)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool SSL_set_incoming_stream_policy(Crypt::OpenSSL3::SSL conn, int policy, uint64_t app_error_code = 0)
 
 Crypt::OpenSSL3::SSL SSL_accept_stream(Crypt::OpenSSL3::SSL ssl, uint64_t flags)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 size_t SSL_get_accept_stream_queue_len(Crypt::OpenSSL3::SSL ssl)
 
@@ -3654,7 +3688,10 @@ bool SSL_net_write_desired(Crypt::OpenSSL3::SSL s)
 
 Crypt::OpenSSL3::SSL SSL_get_connection(Crypt::OpenSSL3::SSL ssl)
 POSTCALL:
-	SSL_up_ref(RETVAL);
+	if (RETVAL)
+		SSL_up_ref(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 bool SSL_is_connection(Crypt::OpenSSL3::SSL ssl)
 
@@ -3676,8 +3713,14 @@ bool SSL_set_initial_peer_addr(Crypt::OpenSSL3::SSL s, Crypt::OpenSSL3::BIO::Add
 
 Crypt::OpenSSL3::SSL SSL_new_listener(classname, Crypt::OpenSSL3::SSL::Context ctx, uint64_t flags)
 C_ARGS: ctx, flags
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::SSL SSL_new_listener_from(Crypt::OpenSSL3::SSL ssl, uint64_t flags)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool SSL_is_listener(Crypt::OpenSSL3::SSL ssl)
 
@@ -3692,13 +3735,22 @@ POSTCALL:
 bool SSL_listen(Crypt::OpenSSL3::SSL ssl)
 
 Crypt::OpenSSL3::SSL SSL_accept_connection(Crypt::OpenSSL3::SSL ssl, uint64_t flags)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 size_t SSL_get_accept_connection_queue_len(Crypt::OpenSSL3::SSL ssl)
 
 Crypt::OpenSSL3::SSL SSL_new_from_listener(Crypt::OpenSSL3::SSL ssl, uint64_t flags)
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::SSL SSL_new_domain(class, Crypt::OpenSSL3::SSL::Context ctx, uint64_t flags)
 C_ARGS: ctx, flags
+POSTCALL:
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool SSL_is_domain(Crypt::OpenSSL3::SSL ssl)
 
@@ -3872,7 +3924,6 @@ bool TS_REQ_set_version(Crypt::OpenSSL3::Timestamp::Request a, long version)
 long TS_REQ_get_version(Crypt::OpenSSL3::Timestamp::Request a)
 
 bool TS_REQ_set_msg_imprint(Crypt::OpenSSL3::Timestamp::Request a, Crypt::OpenSSL3::Timestamp::Imprint msg_imprint)
-C_ARGS: a, TS_MSG_IMPRINT_dup(msg_imprint)
 
 Crypt::OpenSSL3::Timestamp::Imprint TS_REQ_get_msg_imprint(Crypt::OpenSSL3::Timestamp::Request a)
 POSTCALL:
@@ -3882,7 +3933,6 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 bool TS_REQ_set_policy_id(Crypt::OpenSSL3::Timestamp::Request a, Crypt::OpenSSL3::ASN1::Object policy)
-C_ARGS: a, ASN1_OBJECT_dup(policy)
 
 Crypt::OpenSSL3::ASN1::Object TS_REQ_get_policy_id(Crypt::OpenSSL3::Timestamp::Request a)
 POSTCALL:
@@ -3892,6 +3942,8 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 bool TS_REQ_set_nonce(Crypt::OpenSSL3::Timestamp::Request a, ASN1_INTEGER* nonce)
+POSTCALL:
+	ASN1_INTEGER_free(nonce);
 
 const ASN1_INTEGER* TS_REQ_get_nonce(Crypt::OpenSSL3::Timestamp::Request a)
 POSTCALL:
@@ -3939,7 +3991,6 @@ POSTCALL:
 		XSRETURN_UNDEF;
 
 bool TS_REQ_add_ext(Crypt::OpenSSL3::Timestamp::Request a, Crypt::OpenSSL3::X509::Extension ex, int loc)
-C_ARGS: a, X509_EXTENSION_dup(ex), loc
 
 PrintRet TS_REQ_print(Crypt::OpenSSL3::Timestamp::Request a, Crypt::OpenSSL3::BIO bio)
 
@@ -3977,11 +4028,13 @@ Crypt::OpenSSL3::Timestamp::Imprint TS_MSG_IMPRINT_new(class)
 C_ARGS:
 
 bool TS_MSG_IMPRINT_set_algo(Crypt::OpenSSL3::Timestamp::Imprint a, Crypt::OpenSSL3::X509::Algorithm alg)
-C_ARGS: a, X509_ALGOR_dup(alg)
 
 Crypt::OpenSSL3::X509::Algorithm TS_MSG_IMPRINT_get_algo(Crypt::OpenSSL3::Timestamp::Imprint a)
 POSTCALL:
-	RETVAL = X509_ALGOR_dup(RETVAL);
+	if (RETVAL)
+		RETVAL = X509_ALGOR_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 bool TS_MSG_IMPRINT_set_msg(Crypt::OpenSSL3::Timestamp::Imprint a, unsigned char *d, int length(d))
 C_ARGS: a, OPENSSL_memdup(d, XSauto_length_of_d), XSauto_length_of_d
@@ -4028,7 +4081,6 @@ bool TS_TST_INFO_set_version(Crypt::OpenSSL3::Timestamp::TokenInfo a, long versi
 long TS_TST_INFO_get_version(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 
 bool TS_TST_INFO_set_policy_id(Crypt::OpenSSL3::Timestamp::TokenInfo a, Crypt::OpenSSL3::ASN1::Object policy_id)
-C_ARGS: a, ASN1_OBJECT_dup(policy_id)
 
 Crypt::OpenSSL3::ASN1::Object TS_TST_INFO_get_policy_id(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 POSTCALL:
@@ -4045,6 +4097,8 @@ POSTCALL:
 
 bool TS_TST_INFO_set_serial(Crypt::OpenSSL3::Timestamp::TokenInfo a, ASN1_INTEGER* serial)
 INTERFACE: TS_TST_INFO_set_serial TS_TST_INFO_set_nonce
+POSTCALL:
+	ASN1_INTEGER_free(serial);
 
 const ASN1_INTEGER* TS_TST_INFO_get_serial(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 INTERFACE: TS_TST_INFO_get_serial TS_TST_INFO_get_nonce
@@ -4052,7 +4106,9 @@ POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
 
-bool TS_TST_INFO_set_time(Crypt::OpenSSL3::Timestamp::TokenInfo a, const ASN1_GENERALIZEDTIME* gtime)
+bool TS_TST_INFO_set_time(Crypt::OpenSSL3::Timestamp::TokenInfo a, ASN1_GENERALIZEDTIME* gtime)
+POSTCALL:
+	ASN1_GENERALIZEDTIME_free(gtime);
 
 const ASN1_GENERALIZEDTIME* TS_TST_INFO_get_time(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 
@@ -4070,7 +4126,6 @@ bool TS_TST_INFO_set_ordering(Crypt::OpenSSL3::Timestamp::TokenInfo a, int order
 int TS_TST_INFO_get_ordering(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 
 bool TS_TST_INFO_set_tsa(Crypt::OpenSSL3::Timestamp::TokenInfo a, Crypt::OpenSSL3::X509::GeneralName tsa)
-C_ARGS: a, GENERAL_NAME_dup(tsa)
 
 Crypt::OpenSSL3::X509::GeneralName TS_TST_INFO_get_tsa(Crypt::OpenSSL3::Timestamp::TokenInfo a)
 POSTCALL:
@@ -4149,6 +4204,11 @@ C_ARGS:
 bool TS_RESP_set_status_info(Crypt::OpenSSL3::Timestamp::Response a, Crypt::OpenSSL3::Timestamp::StatusInfo info)
 
 Crypt::OpenSSL3::Timestamp::StatusInfo TS_RESP_get_status_info(Crypt::OpenSSL3::Timestamp::Response a)
+POSTCALL:
+	if (RETVAL)
+		RETVAL = TS_STATUS_INFO_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::Timestamp::TokenInfo TS_RESP_get_tst_info(Crypt::OpenSSL3::Timestamp::Response a)
 POSTCALL:
@@ -4225,6 +4285,8 @@ C_ARGS:
 
 bool TS_ACCURACY_set_seconds(Crypt::OpenSSL3::Timestamp::Accuracy a, ASN1_INTEGER* seconds)
 INTERFACE: TS_ACCURACY_set_seconds TS_ACCURACY_set_millis TS_ACCURACY_set_micros
+POSTCALL:
+	ASN1_INTEGER_free(seconds);
 
 ASN1_INTEGER* TS_ACCURACY_get_seconds(Crypt::OpenSSL3::Timestamp::Accuracy a)
 INTERFACE: TS_ACCURACY_get_seconds TS_ACCURACY_get_millis TS_ACCURACY_get_micros
@@ -4291,17 +4353,21 @@ Crypt::OpenSSL3::Timestamp::Request TS_RESP_CTX_get_request(Crypt::OpenSSL3::Tim
 POSTCALL:
 	if (RETVAL)
 		RETVAL = TS_REQ_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::Timestamp::TokenInfo TS_RESP_CTX_get_tst_info(Crypt::OpenSSL3::Timestamp::Responder ctx)
 POSTCALL:
 	if (RETVAL)
 		RETVAL = TS_TST_INFO_dup(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 Crypt::OpenSSL3::Timestamp::Response TS_RESP_CTX_create_response(Crypt::OpenSSL3::Timestamp::Responder ctx, Crypt::OpenSSL3::BIO req_bio)
 POSTCALL:
 	SPAGAIN;
-	if (RETVAL)
-		RETVAL = TS_RESP_dup(RETVAL);
+	if (!RETVAL)
+		XSRETURN_UNDEF;
 
 bool CLONE_SKIP(...)
 
@@ -4326,7 +4392,8 @@ BOOT:
 Crypt::OpenSSL3::Timestamp::Verifier TS_VERIFY_CTX_new(class)
 C_ARGS:
 POSTCALL:
-	TS_VERIFY_CTX_init(RETVAL);
+	if (RETVAL)
+		TS_VERIFY_CTX_init(RETVAL);
 
 bool TS_VERIFY_CTX_init_from_request(Crypt::OpenSSL3::Timestamp::Verifier ctx, Crypt::OpenSSL3::Timestamp::Request req)
 
@@ -4340,6 +4407,7 @@ POSTCALL:
 		BIO_up_ref(b);
 
 bool TS_VERIFY_CTX_set_imprint(Crypt::OpenSSL3::Timestamp::Verifier ctx, unsigned char *hexstr, long length(hexstr))
+C_ARGS: ctx, OPENSSL_memdup(hexstr, XSauto_length_of_hexstr), XSauto_length_of_hexstr
 
 bool TS_VERIFY_CTX_set_store(Crypt::OpenSSL3::Timestamp::Verifier ctx, Crypt::OpenSSL3::X509::Store s)
 POSTCALL:
@@ -4347,6 +4415,8 @@ POSTCALL:
 		X509_STORE_up_ref(s);
 
 bool TS_VERIFY_CTX_set_certs(Crypt::OpenSSL3::Timestamp::Verifier ctx, STACK_OF(X509)* certs)
+INIT:
+	STACK_MEMBER_UPREF(X509, certs);
 
 int TS_VERIFY_CTX_verify_response(Crypt::OpenSSL3::Timestamp::Verifier ctx, Crypt::OpenSSL3::Timestamp::Response response)
 
@@ -4431,7 +4501,10 @@ Crypt::OpenSSL3::Random::Context RAND_get_primary(classname)
 INTERFACE: RAND_get_primary  RAND_get_public  RAND_get_private
 C_ARGS: NULL
 POSTCALL:
-	EVP_RAND_CTX_up_ref(RETVAL);
+	if (RETVAL)
+		EVP_RAND_CTX_up_ref(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 #if OPENSSL_VERSION_PREREQ(3, 2)
 Bool RAND_set_public(classname, Crypt::OpenSSL3::Random::Context rand)
@@ -4440,6 +4513,8 @@ C_ARGS: NULL, rand
 POSTCALL:
 	if (RETVAL)
 		EVP_RAND_CTX_up_ref(rand);
+	else
+		XSRETURN_UNDEF;
 #endif
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Random::Context	PREFIX = EVP_RAND_CTX_
@@ -4449,7 +4524,10 @@ C_ARGS: type, parent
 
 Crypt::OpenSSL3::Random EVP_RAND_CTX_get_rand(Crypt::OpenSSL3::Random::Context ctx)
 POSTCALL:
-	EVP_RAND_up_ref(RETVAL);
+	if (RETVAL)
+		EVP_RAND_up_ref(RETVAL);
+	else
+		XSRETURN_UNDEF;
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Random::Context	PREFIX = EVP_RAND_
 
@@ -4472,7 +4550,8 @@ INIT:
 	unsigned char* ptr = make_buffer(&buffer, outlen);
 C_ARGS: ctx, ptr, outlen
 POSTCALL:
-	set_buffer_length(buffer, RETVAL);
+	if (RETVAL)
+		set_buffer_length(buffer, outlen);
 
 bool EVP_RAND_enable_locking(Crypt::OpenSSL3::Random::Context ctx)
 
