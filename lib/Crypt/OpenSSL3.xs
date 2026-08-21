@@ -125,6 +125,7 @@ static EVP_CIPHER_CTX *EVP_CIPHER_CTX_dup(const EVP_CIPHER_CTX *in) {
 	return result;
 }
 #define EVP_RAND_CTX_up_ref(ctx) NULL
+#define EVP_RAND_CTX_free(ctx) NULL
 #endif
 
 typedef unsigned long Crypt__OpenSSL3__Error;
