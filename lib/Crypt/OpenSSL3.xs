@@ -314,7 +314,6 @@ typedef OSSL_HPKE_SUITE* Crypt__OpenSSL3__HPKE;
 
 #define BN_generate_prime BN_generate_prime_ex2
 
-#define OBJ_get_data OBJ_get0_data
 #define OBJ_from_nid OBJ_nid2obj
 #define OBJ_from_text OBJ_txt2obj
 #define OBJ_to_nid OBJ_obj2nid
@@ -1668,7 +1667,12 @@ POSTCALL:
 
 size_t OBJ_length(Crypt::OpenSSL3::ASN1::Object obj)
 
-const unsigned char *OBJ_get_data(Crypt::OpenSSL3::ASN1::Object obj)
+SV* OBJ_get_data(Crypt::OpenSSL3::ASN1::Object obj)
+CODE:
+	const char* data = OBJ_get0_data(obj);
+	size_t length = OBJ_length(obj);
+	RETVAL = newSVpvn(data, length);
+OUTPUT: RETVAL
 
 SV* OBJ_to_text(Crypt::OpenSSL3::ASN1::Object a, bool no_name = FALSE)
 
