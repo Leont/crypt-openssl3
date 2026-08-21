@@ -52,13 +52,16 @@ static const MGVTBL Crypt__OpenSSL3__ ## xs_type ## _magic = {\
 };
 
 #define TYPE_COMMON(c_type, xs_type, p_type)\
-static inline SV* make_ ## c_type(pTHX_ c_type* var) {\
+static inline SV* make_ ## c_type ## _args(pTHX_ c_type* var, SV* value) {\
 	SV* result = newSV(0);\
 	const char* classname = "Crypt::OpenSSL3::" #p_type;\
 	const MGVTBL* mgvtbl = &Crypt__OpenSSL3__## xs_type ##_magic;\
-	MAGIC* magic = sv_magicext(newSVrv(result, classname), NULL, PERL_MAGIC_ext, mgvtbl, (const char*)var, 0);\
+	MAGIC* magic = sv_magicext(newSVrv(result, classname), value, PERL_MAGIC_ext, mgvtbl, (const char*)var, 0);\
 	magic->mg_flags |= MGf_DUP;\
 	return result;\
+}\
+static inline SV* make_ ## c_type(pTHX_ c_type* var) {\
+	return make_ ## c_type ## _args(aTHX_ var, NULL);\
 }\
 static inline c_type* get_ ## c_type (pTHX_ SV* value) {\
 	if (!SvROK(value))\
@@ -4176,8 +4179,15 @@ POSTCALL:
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::Responder	PREFIX = TS_RESP_CTX_
 
 
-Crypt::OpenSSL3::Timestamp::Responder TS_RESP_CTX_new(class, const char *propq = NULL)
-C_ARGS: NULL, propq
+SV* TS_RESP_CTX_new(class, const char *propq = NULL)
+CODE:
+	TS_RESP_CTX* ptr = TS_RESP_CTX_new(NULL, propq);
+	if (!ptr)
+		XSRETURN_UNDEF;
+	AV* array = newAV();
+	RETVAL = make_TS_RESP_CTX_args(aTHX_ ptr, (SV*)array);
+	SvREFCNT_dec((SV*)array);
+OUTPUT: RETVAL
 
 int TS_RESP_CTX_set_signer_cert(Crypt::OpenSSL3::Timestamp::Responder ctx, Crypt::OpenSSL3::X509 signer)
 
@@ -4205,9 +4215,13 @@ void TS_RESP_CTX_add_flags(Crypt::OpenSSL3::Timestamp::Responder ctx, int flags)
 
 void TS_RESP_CTX_set_serial_cb(Crypt::OpenSSL3::Timestamp::Responder ctx, SV *data)
 C_ARGS: ctx, TS_RESP_CTX_serial_callback, data
+POSTCALL:
+	av_store((AV*)ctx_magic->mg_obj, 0, SvREFCNT_inc(data));
 
 void TS_RESP_CTX_set_time_cb(Crypt::OpenSSL3::Timestamp::Responder ctx, SV *data)
 C_ARGS: ctx, TS_RESP_CTX_time_callback, data
+POSTCALL:
+	av_store((AV*)ctx_magic->mg_obj, 1, SvREFCNT_inc(data));
 
 # void TS_RESP_CTX_set_extension_cb(Crypt::OpenSSL3::Timestamp::Responder ctx, void *data)
 
