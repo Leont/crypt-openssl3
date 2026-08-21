@@ -2731,6 +2731,8 @@ POSTCALL:
 	else
 		XSRETURN_UNDEF;
 
+bool CLONE_SKIP(...)
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Request	PREFIX = X509_REQ_
 
 Crypt::OpenSSL3::X509::Request X509_REQ_new(class, const char *propq = NULL)
@@ -4301,6 +4303,8 @@ POSTCALL:
 	if (RETVAL)
 		RETVAL = TS_RESP_dup(RETVAL);
 
+bool CLONE_SKIP(...)
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Timestamp::Verifier	PREFIX = TS_VERIFY_CTX_
 
@@ -4477,6 +4481,10 @@ bool EVP_RAND_verify_zeroization(Crypt::OpenSSL3::Random::Context ctx)
 unsigned int EVP_RAND_get_strength(Crypt::OpenSSL3::Random::Context ctx)
 
 int EVP_RAND_get_state(Crypt::OpenSSL3::Random::Context ctx)
+
+#if !OPENSSL_VERSION_PREREQ(3, 2)
+bool CLONE_SKIP(...)
+#endif
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::SKey	PREFIX = EVP_SKEY_
@@ -5542,6 +5550,8 @@ int OSSL_DECODER_CTX_get_num_decoders(Crypt::OpenSSL3::Decoder::Context ctx);
 
 bool OSSL_DECODER_CTX_set_passphrase(Crypt::OpenSSL3::Decoder::Context ctx, const unsigned char *kstr, size_t length(kstr));
 
+bool CLONE_SKIP(...)
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Decoder::Context::PKey	PREFIX = EVP_PKEY_REF_
 
@@ -5602,8 +5612,10 @@ OUTPUT: RETVAL
 
 bool OSSL_ENCODER_to_bio(Crypt::OpenSSL3::Encoder::Context ctx, Crypt::OpenSSL3::BIO out)
 
-MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::HPKE	PREFIX = OSSL_HPKE_
+bool CLONE_SKIP(...)
 
+
+MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::HPKE	PREFIX = OSSL_HPKE_
 
 BOOT:
 {
