@@ -339,6 +339,7 @@ SV* S_ASN1_DECODER_new(pTHX_ SV* input) {
 	SV* result = newSV(0);
 	MAGIC* mg = sv_magicext(newSVrv(result, "Crypt::OpenSSL3::ASN1::Decoder"), buffer, PERL_MAGIC_ext, &Crypt__OpenSSL3__ASN1__Decoder_magic, (const char*)&tmp, sizeof(ASN1_DECODER));
 	mg->mg_flags |= MGf_DUP;
+	SvREFCNT_dec(buffer);
 	return result;
 }
 #define ASN1_DECODER_new(input) S_ASN1_DECODER_new(aTHX_ input)
@@ -2846,7 +2847,7 @@ bool X509_REQ_add_attr_by_txt(Crypt::OpenSSL3::X509::Request req, const char *at
 void X509_REQ_get_extensions(Crypt::OpenSSL3::X509::Request req)
 PPCODE:
 	STACK_OF(X509_EXTENSION)* exts = X509_REQ_get_extensions(req);
-	CSTACK_TO_STACK(X509_EXTENSION, exts);
+	STACK_TO_STACK(X509_EXTENSION, exts);
 
 bool X509_REQ_add_extensions(Crypt::OpenSSL3::X509::Request req, STACK_OF(X509_EXTENSION) *exts)
 POSTCALL:
@@ -2919,12 +2920,16 @@ bool CTLOG_STORE_add_log_key(Crypt::OpenSSL3::X509::Transparency::Log::Store sto
 CODE:
 	CTLOG* log = CTLOG_new_ex(pkey, name, NULL, propq);
 	RETVAL = CTLOG_STORE_add0_log(store, log);
+	if (!RETVAL)
+		CTLOG_free(log);
 OUTPUT: RETVAL
 
 bool CTLOG_STORE_add_log_base64(Crypt::OpenSSL3::X509::Transparency::Log::Store store, const char* base64, const char* name, const char* propq = NULL)
 CODE:
 	CTLOG* log = CTLOG_new_from_base64_ex(base64, name, NULL, propq);
 	RETVAL = CTLOG_STORE_add0_log(store, log);
+	if (!RETVAL)
+		CTLOG_free(log);
 OUTPUT: RETVAL
 #endif
 
@@ -4581,6 +4586,7 @@ INIT:
 	if (SvOK(params)) {
 		EVP_SKEYMGMT* mgmt = EVP_SKEYMGMT_fetch(NULL, skeymgmtname, NULL);
 		real_params = params_for(EVP_SKEYMGMT_get0_gen_settable_params(mgmt), params);
+		EVP_SKEYMGMT_free(mgmt);
 	}
 C_ARGS: NULL, skeymgmtname, propquery, real_params
 
@@ -4590,6 +4596,7 @@ INIT:
 	if (SvOK(params)) {
 		EVP_SKEYMGMT* mgmt = EVP_SKEYMGMT_fetch(NULL, skeymgmtname, NULL);
 		real_params = params_for(EVP_SKEYMGMT_get0_imp_settable_params(mgmt), params);
+		EVP_SKEYMGMT_free(mgmt);
 	}
 C_ARGS: NULL, skeymgmtname, propquery, selection, real_params
 
