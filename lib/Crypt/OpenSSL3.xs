@@ -247,6 +247,10 @@ static SCT* SCT_dup(const SCT* input) {
 }
 DUPLICATING_TYPE(SCT, X509__Transparency__Timestamp, X509::Transparency::Timestamp)
 DUPLICATING_TYPE(PKCS7, PKCS7, PKCS7)
+typedef STACK_OF(X509) X509_STACK;
+#define X509_STACK_dup X509_chain_up_ref
+#define X509_STACK_free(x) sk_X509_pop_free(x, X509_free)
+DUPLICATING_TYPE(X509_STACK, X509__Stack, X509::Stack)
 
 DUPLICATING_TYPE(TS_REQ, Timestamp__Request, Timestamp::Request)
 DUPLICATING_TYPE(TS_RESP, Timestamp__Response, Timestamp::Response)
@@ -443,7 +447,6 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define X509_VERIFY_PARAM_get_ip_asc X509_VERIFY_PARAM_get1_ip_asc
 #define X509_VERIFY_PARAM_set_ip X509_VERIFY_PARAM_set1_ip
 #define X509_VERIFY_PARAM_set_ip_asc X509_VERIFY_PARAM_set1_ip_asc
-#define X509_STORE_CTX_new X509_STORE_CTX_new_ex
 #define X509_STORE_CTX_get_cert X509_STORE_CTX_get0_cert
 #undef X509_STORE_CTX_get_chain
 #define X509_STORE_CTX_get_chain X509_STORE_CTX_get1_chain
@@ -735,6 +738,15 @@ static int EVP_PKEY_verify_init_ex2(EVP_PKEY_CTX *ctx, EVP_SIGNATURE *algo, cons
 				sk_ ## TYPE ## _push(var, value);\
 		}\
 	}
+
+#define STACK_MEMBER_UPREF(TYPE, stack)\
+	STMT_START {\
+		int num = sk_ ## TYPE ## _num(stack);\
+		for (int i = 0; i < num; ++i) {\
+			TYPE* value = sk_ ## TYPE ## _value(stack, i);\
+			TYPE ## _up_ref(value);\
+		}\
+	} STMT_END
 
 static OSSL_PARAM* S_params_for(pTHX_ const OSSL_PARAM* settable, SV* input) {
 	if (!SvROK(input) || SvTYPE(SvRV(input)) != SVt_PVHV)
@@ -2595,12 +2607,30 @@ PPCODE:
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Store::Context	PREFIX = X509_STORE_CTX_
 
-Crypt::OpenSSL3::X509::Store::Context X509_STORE_CTX_new(class, const char *propq = NULL)
-C_ARGS: NULL, propq
+SV* X509_STORE_CTX_new(class, const char *propq = NULL)
+CODE:
+	X509_STORE_CTX* ptr = X509_STORE_CTX_new_ex(NULL, propq);
+	if (!ptr)
+		XSRETURN_UNDEF;
+	AV* array = newAV();
+	RETVAL = make_X509_STORE_CTX_args(aTHX_ ptr, (SV*)array);
+	SvREFCNT_dec((SV*)array);
+OUTPUT: RETVAL
 
 bool X509_STORE_CTX_init(Crypt::OpenSSL3::X509::Store::Context ctx, Crypt::OpenSSL3::X509::Store trust_store, Crypt::OpenSSL3::X509 target, STACK_OF(X509)* untrusted = NULL)
+INIT:
+	if (untrusted)
+		STACK_MEMBER_UPREF(X509, untrusted);
 POSTCALL:
-	sk_X509_free(untrusted);
+	if (RETVAL) {
+		av_store((AV*)ctx_magic->mg_obj, 0, SvREFCNT_inc(trust_store_arg));
+		av_store((AV*)ctx_magic->mg_obj, 1, SvREFCNT_inc(target_arg));
+		if (untrusted) {
+			SV* untrusted_sv = make_X509_STACK(aTHX_ untrusted);
+			av_store((AV*)ctx_magic->mg_obj, 2, untrusted_sv);
+		}
+	} else if (untrusted)
+		sk_X509_pop_free(untrusted, X509_free);
 
 #if OPENSSL_VERSION_PREREQ(3, 2)
 
@@ -2619,9 +2649,15 @@ POSTCALL:
 
 #endif
 
-void X509_STORE_CTX_set_trusted_stack(Crypt::OpenSSL3::X509::Store::Context ctx, STACK_OF(X509)* sk)
+void X509_STORE_CTX_set_trusted_stack(Crypt::OpenSSL3::X509::Store::Context ctx, STACK_OF(X509)* trusted)
+INIT:
+	STACK_MEMBER_UPREF(X509, trusted);
+	SV* trusted_sv = make_X509_STACK(aTHX_ trusted);
+	av_store((AV*)ctx_magic->mg_obj, 3, trusted_sv);
 
 void X509_STORE_CTX_set_cert(Crypt::OpenSSL3::X509::Store::Context ctx, Crypt::OpenSSL3::X509 target)
+POSTCALL:
+	av_store((AV*)ctx_magic->mg_obj, 1, SvREFCNT_inc(target_arg));
 
 Crypt::OpenSSL3::X509::VerifyParam X509_STORE_CTX_get_param(Crypt::OpenSSL3::X509::Store::Context ctx)
 
@@ -2632,7 +2668,13 @@ PPCODE:
 	STACK_OF(X509)* stack = X509_STORE_CTX_get0_untrusted(ctx);
 	CSTACK_TO_STACK(X509, stack);
 
-void X509_STORE_CTX_set_untrusted(Crypt::OpenSSL3::X509::Store::Context ctx, STACK_OF(X509)* sk)
+void X509_STORE_CTX_set_untrusted(Crypt::OpenSSL3::X509::Store::Context ctx, STACK_OF(X509)* untrusted)
+INIT:
+	STACK_OF(X509)* new_untrusted = X509_chain_up_ref(untrusted);
+	sk_X509_free(untrusted);
+	untrusted = new_untrusted;
+	SV* untrusted_sv = make_X509_STACK(aTHX_ untrusted);
+	av_store((AV*)ctx_magic->mg_obj, 2, untrusted_sv);
 
 int X509_STORE_CTX_get_num_untrusted(Crypt::OpenSSL3::X509::Store::Context ctx)
 
