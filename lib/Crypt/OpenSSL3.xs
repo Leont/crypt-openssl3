@@ -25,22 +25,29 @@
 #endif
 
 static unsigned char* S_make_buffer(pTHX_ SV** retval, size_t size) {
+	if (size == SIZE_MAX)
+		croak("Invalid buffer size (%" UVuf ")", (UV)size);
 	*retval = newSVpv("", 0);
-	char* ptr = SvGROW(*retval, size);
+	char* ptr = SvGROW(*retval, size + 1);
 	return (unsigned char*)ptr;
 }
 #define make_buffer(svp, size) S_make_buffer(aTHX_ svp, size)
 
 static char* S_grow_buffer(pTHX_ SV* buffer, size_t size) {
+	if (size == SIZE_MAX)
+		croak("Invalid buffer size (%" UVuf ")", (UV)size);
 	SvUPGRADE(buffer, SVt_PV);
 	SV_CHECK_THINKFIRST(buffer);
-	return SvGROW(buffer, size);
+	return SvGROW(buffer, size + 1);
 }
 #define grow_buffer(sv, size) S_grow_buffer(aTHX_ sv, size)
 
-static inline void S_set_buffer_length(pTHX_ SV* buffer, ssize_t result) {
-	SvCUR_set(buffer, result);
+static inline void S_set_buffer_length(pTHX_ SV* buffer, size_t size) {
+	if (size >= SvLEN(buffer))
+		croak("Invalid buffer size (%" UVuf ")", (UV)size);
+	SvCUR_set(buffer, size);
 	SvPOK_only(buffer);
+	*SvEND(buffer) = '\0';
 }
 #define set_buffer_length(buffer, result) S_set_buffer_length(aTHX_ buffer, result)
 
