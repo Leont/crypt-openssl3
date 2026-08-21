@@ -520,6 +520,11 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define TS_VERIFY_CTX_set_imprint TS_VERIFY_CTX_set0_imprint
 #define TS_VERIFY_CTX_set_store TS_VERIFY_CTX_set0_store
 #define TS_VERIFY_CTX_set_certs TS_VERIFY_CTX_set0_certs
+#else
+#define TS_VERIFY_CTX_set_data(ctx, data) (TS_VERIFY_CTX_set_data(ctx, data) != NULL)
+#define TS_VERIFY_CTX_set_imprint(ctx, data, length) (TS_VERIFY_CTX_set_imprint(ctx, data, length) != NULL)
+#define TS_VERIFY_CTX_set_store(ctx, data) (TS_VERIFY_CTX_set_store(ctx, data) != NULL)
+#define TS_VERIFY_CTX_set_certs(ctx, data) (TS_VERIFY_CTX_set_certs(ctx, data) != NULL)
 #endif
 #define TS_VERIFY_CTX_verify_response TS_RESP_verify_response
 #define TS_VERIFY_CTX_verify_token TS_RESP_verify_token
