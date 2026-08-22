@@ -1879,6 +1879,8 @@ NO_OUTPUT Bool X509_digest(Crypt::OpenSSL3::X509 data, Crypt::OpenSSL3::MD type,
 INTERFACE: X509_digest  X509_pubkey_digest
 INIT:
 	unsigned int output_length = EVP_MD_size(type);
+	if (output_length > INT_MAX)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&digest, output_length);
 C_ARGS: data, type, ptr, &output_length
 POSTCALL:
@@ -2500,7 +2502,9 @@ char* X509_NAME_oneline(Crypt::OpenSSL3::X509::Name a)
 
 NO_OUTPUT int X509_NAME_digest(Crypt::OpenSSL3::X509::Name data, Crypt::OpenSSL3::MD type, OUTLIST SV* hash)
 INIT:
-	unsigned len = EVP_MD_size(type);
+	unsigned int len = EVP_MD_size(type);
+	if (len > INT_MAX)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&hash, len);
 C_ARGS: data, type, ptr, &len
 POSTCALL:
@@ -2864,6 +2868,8 @@ bool X509_REQ_check_private_key(Crypt::OpenSSL3::X509::Request cert, Crypt::Open
 NO_OUTPUT Bool X509_REQ_digest(Crypt::OpenSSL3::X509::Request data, Crypt::OpenSSL3::MD type, OUTLIST SV* digest)
 INIT:
 	unsigned int output_length = EVP_MD_size(type);
+	if (output_length > INT_MAX)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&digest, output_length);
 C_ARGS: data, type, ptr, &output_length
 POSTCALL:
@@ -4734,7 +4740,10 @@ OUTPUT: RETVAL
 
 NO_OUTPUT int EVP_CIPHER_CTX_update(Crypt::OpenSSL3::Cipher::Context ctx, const unsigned char* input, int length(input), OUTLIST SV* output)
 INIT:
-	int outl = XSauto_length_of_input + EVP_CIPHER_CTX_get_block_size(ctx);
+	int block_size = EVP_CIPHER_CTX_get_block_size(ctx);
+	if (XSauto_length_of_input < 0 || XSauto_length_of_input > INT_MAX - block_size)
+		XSRETURN_UNDEF;
+	int outl = XSauto_length_of_input + block_size;
 	unsigned char* ptr = make_buffer(&output, outl);
 C_ARGS: ctx, ptr, &outl, input, XSauto_length_of_input
 POSTCALL:
@@ -4744,6 +4753,8 @@ POSTCALL:
 NO_OUTPUT int EVP_CIPHER_CTX_final(Crypt::OpenSSL3::Cipher::Context ctx, OUTLIST SV* output)
 INIT:
 	int size = EVP_CIPHER_CTX_get_block_size(ctx);
+	if (size < 0)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&output, size);
 C_ARGS: ctx, ptr, &size
 POSTCALL:
@@ -4776,7 +4787,9 @@ bool EVP_CIPHER_CTX_set_key_length(Crypt::OpenSSL3::Cipher::Context ctx, int key
 
 NO_OUTPUT int EVP_CIPHER_CTX_rand_key(Crypt::OpenSSL3::Cipher::Context ctx, OUTLIST SV* key)
 INIT:
-	size_t size = EVP_CIPHER_CTX_key_length(ctx);
+	int size = EVP_CIPHER_CTX_key_length(ctx);
+	if (size < 0)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&key, size);
 C_ARGS: ctx, ptr
 POSTCALL:
@@ -4794,6 +4807,8 @@ bool EVP_CIPHER_CTX_set_aead_ivlen(Crypt::OpenSSL3::Cipher::Context ctx, int len
 NO_OUTPUT bool EVP_CIPHER_CTX_get_aead_tag(Crypt::OpenSSL3::Cipher::Context ctx, OUTLIST SV* tag)
 INIT:
 	int length = EVP_CIPHER_CTX_get_tag_length(ctx);
+	if (length < 0)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&tag, length);
 C_ARGS: ctx, ptr, length
 POSTCALL:
@@ -4859,6 +4874,8 @@ OUTPUT: RETVAL
 NO_OUTPUT bool EVP_MD_digest(Crypt::OpenSSL3::MD md, const char* input, size_t length(input), OUTLIST SV* digest)
 INIT:
 	unsigned int size = EVP_MD_get_size(md);
+	if (size > INT_MAX)
+		XSRETURN_UNDEF;
 	unsigned char* ptr = make_buffer(&digest, size);
 C_ARGS: input, XSauto_length_of_input, ptr, &size, md, NULL
 POSTCALL:
