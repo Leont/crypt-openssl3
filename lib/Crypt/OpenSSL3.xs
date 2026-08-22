@@ -2739,7 +2739,7 @@ int X509_STORE_CTX_purpose_inherit(Crypt::OpenSSL3::X509::Store::Context ctx, in
 void X509_STORE_CTX_set_time(Crypt::OpenSSL3::X509::Store::Context ctx, time_t t, unsigned long flags = 0)
 C_ARGS: ctx, flags, t
 
-int X509_STORE_CTX_verify(Crypt::OpenSSL3::X509::Store::Context ctx)
+Success X509_STORE_CTX_verify(Crypt::OpenSSL3::X509::Store::Context ctx)
 
 int X509_STORE_CTX_get_error(Crypt::OpenSSL3::X509::Store::Context ctx)
 
@@ -2910,12 +2910,12 @@ long X509_REQ_get_version(Crypt::OpenSSL3::X509::Request req)
 
 int X509_REQ_set_version(Crypt::OpenSSL3::X509::Request x, long version)
 
-int X509_REQ_verify(Crypt::OpenSSL3::X509::Request a, Crypt::OpenSSL3::PKey r, const char *propq = NULL)
+Success X509_REQ_verify(Crypt::OpenSSL3::X509::Request a, Crypt::OpenSSL3::PKey r, const char *propq = NULL)
 C_ARGS: a, r, NULL, propq
 
-int X509_REQ_sign(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::MD md)
+Success X509_REQ_sign(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::MD md)
 
-int X509_REQ_sign_ctx(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::MD::Context ctx)
+Success X509_REQ_sign_ctx(Crypt::OpenSSL3::X509::Request x, Crypt::OpenSSL3::MD::Context ctx)
 
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Transparency::Log::Store	PREFIX = CTLOG_STORE_
