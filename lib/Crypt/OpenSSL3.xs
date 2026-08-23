@@ -5650,8 +5650,13 @@ MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Decoder::Context	PREFIX = OS
 Crypt::OpenSSL3::Decoder::Context OSSL_DECODER_CTX_new(class)
 C_ARGS:
 
-Crypt::OpenSSL3::Decoder::Context  OSSL_DECODER_CTX_new_for_pkey(class, Crypt::OpenSSL3::Decoder::Context::PKey pkey, const char *input_type, const char *input_struct, const char *keytype, int selection, const char *propquery = NULL)
-C_ARGS: pkey, input_type, input_struct, keytype, selection, NULL, propquery
+SV* OSSL_DECODER_CTX_new_for_pkey(class, Crypt::OpenSSL3::Decoder::Context::PKey pkey, const char *input_type, const char *input_struct, const char *keytype, int selection, const char *propquery = NULL)
+CODE:
+	OSSL_DECODER_CTX* ctx = OSSL_DECODER_CTX_new_for_pkey(pkey, input_type, input_struct, keytype, selection, NULL, propquery);
+	if (!ctx)
+		XSRETURN_UNDEF;
+	RETVAL = make_OSSL_DECODER_CTX_args(aTHX_ ctx, pkey_arg);
+OUTPUT: RETVAL
 
 bool OSSL_DECODER_CTX_set_selection(Crypt::OpenSSL3::Decoder::Context ctx, int selection)
 
