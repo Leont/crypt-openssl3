@@ -460,10 +460,8 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define X509_STORE_CTX_get_cert X509_STORE_CTX_get0_cert
 #undef X509_STORE_CTX_get_chain
 #define X509_STORE_CTX_get_chain X509_STORE_CTX_get1_chain
-#define X509_STORE_CTX_get_param X509_STORE_CTX_get0_param
 #define X509_STORE_CTX_get_rpk X509_STORE_CTX_get0_rpk
 #define X509_STORE_CTX_get_untrusted X509_STORE_CTX_get0_untrusted
-#define X509_STORE_CTX_set_param X509_STORE_CTX_set0_param
 #define X509_STORE_CTX_set_rpk X509_STORE_CTX_set0_rpk
 #define X509_STORE_CTX_set_trusted_stack X509_STORE_CTX_set0_trusted_stack
 #define X509_STORE_CTX_set_untrusted X509_STORE_CTX_set0_untrusted
@@ -551,9 +549,6 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define SSL_Method_QUIC_client_thread OSSL_QUIC_client_thread_method
 #define SSL_Method_QUIC_server OSSL_QUIC_server_method
 
-#define SSL_CTX_get_param SSL_CTX_get0_param
-#define SSL_CTX_set_param SSL_CTX_set1_param
-
 #define SSL_set_host SSL_set1_host
 #define SSL_set_dnsname SSL_set1_dnsname
 #define SSL_set_ipaddr SSL_set1_ipaddr
@@ -565,8 +560,6 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define SSL_get_listener SSL_get0_listener
 #define SSL_get_domain SSL_get0_domain
 #define SSL_set_initial_peer_addr SSL_set1_initial_peer_addr
-#define SSL_get_param SSL_get0_param
-#define SSL_set_param SSL_set1_param
 #if !OPENSSL_VERSION_PREREQ(3, 2)
 #define SSL_is_tls(s) (!SSL_is_dtls(s))
 #define SSL_is_quic(s) FALSE
@@ -2056,9 +2049,6 @@ BOOT:
 #endif
 }
 
-Crypt::OpenSSL3::X509::VerifyParam X509_VERIFY_PARAM_new(class)
-C_ARGS:
-
 bool X509_VERIFY_PARAM_set_flags(Crypt::OpenSSL3::X509::VerifyParam param, unsigned long flags)
 
 bool X509_VERIFY_PARAM_clear_flags(Crypt::OpenSSL3::X509::VerifyParam param, unsigned long flags)
@@ -2700,9 +2690,12 @@ void X509_STORE_CTX_set_cert(Crypt::OpenSSL3::X509::Store::Context ctx, Crypt::O
 POSTCALL:
 	av_store((AV*)ctx_magic->mg_obj, 1, SvREFCNT_inc(target_arg));
 
-Crypt::OpenSSL3::X509::VerifyParam X509_STORE_CTX_get_param(Crypt::OpenSSL3::X509::Store::Context ctx)
+SV* X509_STORE_CTX_get_param(Crypt::OpenSSL3::X509::Store::Context ctx)
+CODE:
+	X509_VERIFY_PARAM* ptr = X509_STORE_CTX_get0_param(ctx);
+	RETVAL = make_X509_VERIFY_PARAM_args(aTHX_ ptr, ctx_arg);
+OUTPUT: RETVAL
 
-void X509_STORE_CTX_set_param(Crypt::OpenSSL3::X509::Store::Context ctx, Crypt::OpenSSL3::X509::VerifyParam param)
 
 void X509_STORE_CTX_get_untrusted(Crypt::OpenSSL3::X509::Store::Context ctx)
 PPCODE:
@@ -3290,9 +3283,11 @@ bool SSL_CTX_set_cipher_list(Crypt::OpenSSL3::SSL::Context ctx, const char *str)
 
 bool SSL_CTX_set_ciphersuites(Crypt::OpenSSL3::SSL::Context ctx, const char *str)
 
-Crypt::OpenSSL3::X509::VerifyParam SSL_CTX_get_param(Crypt::OpenSSL3::SSL::Context ctx)
-
-bool SSL_CTX_set_param(Crypt::OpenSSL3::SSL::Context ctx, Crypt::OpenSSL3::X509::VerifyParam vpm);
+SV* SSL_CTX_get_param(Crypt::OpenSSL3::SSL::Context ctx)
+CODE:
+	X509_VERIFY_PARAM* ptr = SSL_CTX_get0_param(ctx);
+	RETVAL = make_X509_VERIFY_PARAM_args(aTHX_ ptr, ctx_arg);
+OUTPUT: RETVAL
 
 int SSL_CTX_add_client_CA(Crypt::OpenSSL3::SSL::Context ctx, Crypt::OpenSSL3::X509 cacert)
 
@@ -3494,9 +3489,11 @@ POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
 
-Crypt::OpenSSL3::X509::VerifyParam SSL_get_param(Crypt::OpenSSL3::SSL ssl)
-
-bool SSL_set_param(Crypt::OpenSSL3::SSL ssl, Crypt::OpenSSL3::X509::VerifyParam vpm);
+SV* SSL_get_param(Crypt::OpenSSL3::SSL ssl)
+CODE:
+	X509_VERIFY_PARAM* ptr = SSL_get0_param(ssl);
+	RETVAL = make_X509_VERIFY_PARAM_args(aTHX_ ptr, ssl_arg);
+OUTPUT: RETVAL
 
 int SSL_add_client_CA(Crypt::OpenSSL3::SSL ssl, Crypt::OpenSSL3::X509 cacert)
 
