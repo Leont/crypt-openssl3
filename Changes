@@ -2,6 +2,9 @@ Revision history for Crypt-OpenSSL3
 
 {{$NEXT}}
 
+0.012     2026-08-28 12:44:12+02:00 Europe/Brussels
+          - Add version guards for OpenSSL 3.5
+
 0.011     2026-08-27 14:52:43+02:00 Europe/Brussels
           - Allow an undefined message digest in MD::Context->verify_init
           - Decode UTF8 data coming from ASN1 properly
