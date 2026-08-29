@@ -2635,6 +2635,12 @@ PPCODE:
 	STACK_OF(X509)* stack = X509_STORE_get1_all_certs(xs);
 	STACK_TO_STACK(X509, stack);
 
+SV* X509_STORE_get_param(Crypt::OpenSSL3::X509::Store xs)
+CODE:
+	X509_VERIFY_PARAM* ptr = X509_STORE_get0_param(xs);
+	RETVAL = make_X509_VERIFY_PARAM_args(aTHX_ ptr, xs_arg);
+OUTPUT: RETVAL
+
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Store::Context	PREFIX = X509_STORE_CTX_
 
@@ -2695,7 +2701,6 @@ CODE:
 	X509_VERIFY_PARAM* ptr = X509_STORE_CTX_get0_param(ctx);
 	RETVAL = make_X509_VERIFY_PARAM_args(aTHX_ ptr, ctx_arg);
 OUTPUT: RETVAL
-
 
 void X509_STORE_CTX_get_untrusted(Crypt::OpenSSL3::X509::Store::Context ctx)
 PPCODE:
