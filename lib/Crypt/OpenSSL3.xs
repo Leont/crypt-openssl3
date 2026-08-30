@@ -1439,7 +1439,7 @@ POSTCALL:
 	if (RETVAL >= 0)
 		set_buffer_length(out, RETVAL);
 
-Crypt::OpenSSL3::BigNum BN_bin2bn(const unsigned char *s, int length(s))
+Crypt::OpenSSL3::BigNum BN_bin2bn(class, const unsigned char *s, int length(s))
 INTERFACE: BN_bin2bn BN_lebin2bn BN_native2bn
 C_ARGS: s, XSauto_length_of_s, NULL
 
@@ -1455,7 +1455,7 @@ POSTCALL:
 	if (RETVAL >= 0)
 		set_buffer_length(out, RETVAL);
 
-Crypt::OpenSSL3::BigNum BN_signed_bin2bn(const unsigned char *s, int length(s))
+Crypt::OpenSSL3::BigNum BN_signed_bin2bn(class, const unsigned char *s, int length(s))
 INTERFACE: BN_signed_bin2bn BN_signed_lebin2bn BN_signed_native2bn
 C_ARGS: s, XSauto_length_of_s, NULL
 
@@ -1466,7 +1466,7 @@ INTERFACE: BN_bn2hex  BN_bn2dec
 CLEANUP:
 	OPENSSL_free(RETVAL);
 
-NO_OUTPUT int BN_hex2bn(OUTLIST Crypt::OpenSSL3::BigNum a, const char *str)
+NO_OUTPUT int BN_hex2bn(class, OUTLIST Crypt::OpenSSL3::BigNum a, const char *str)
 INIT:
 	a = NULL;
 INTERFACE: BN_hex2bn BN_dec2bn
@@ -1486,7 +1486,7 @@ C_ARGS: a, ptr
 POSTCALL:
 	set_buffer_length(out, RETVAL);
 
-Crypt::OpenSSL3::BigNum BN_mpi2bn(unsigned char *s, int length(s))
+Crypt::OpenSSL3::BigNum BN_mpi2bn(class, unsigned char *s, int length(s))
 C_ARGS: s, XSauto_length_of_s, NULL
 
 Success BN_check_prime(Crypt::OpenSSL3::BigNum p, Crypt::OpenSSL3::BigNum::Context ctx)
