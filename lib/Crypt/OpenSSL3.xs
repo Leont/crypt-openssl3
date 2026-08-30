@@ -738,14 +738,26 @@ static int EVP_PKEY_verify_init_ex2(EVP_PKEY_CTX *ctx, EVP_SIGNATURE *algo, cons
 	}
 
 #define STACK_FROM_ARRAY(TYPE, var, arg)\
-	var = sk_ ## TYPE ## _new(NULL);\
-	if (SvROK(arg) && SvTYPE(SvRV(arg)) == SVt_PVAV) {\
-		for (int i = 0; i < av_count((AV*)SvRV(arg)); ++i) {\
-			TYPE* value = get_ ## TYPE(aTHX_ *av_fetch((AV*)SvRV(arg), i, FALSE));\
-			if (value)\
-				sk_ ## TYPE ## _push(var, value);\
-		}\
-	}
+	STMT_START {\
+		if (SvROK(arg) && SvTYPE(SvRV(arg)) == SVt_PVAV) {\
+			var = sk_ ## TYPE ## _new(NULL);\
+			if (!var)\
+				croak("Could not allocate " #TYPE " stack");\
+			for (ssize_t i = 0; i < (ssize_t)av_count((AV*)SvRV(arg)); ++i) {\
+				SV** svp = av_fetch((AV*)SvRV(arg), i, FALSE);\
+				if (!svp || !*svp)\
+					continue;\
+				TYPE* value = get_ ## TYPE(aTHX_ *svp);\
+				if (value)\
+					sk_ ## TYPE ## _push(var, value);\
+				else {\
+					sk_ ## TYPE ## _free(var);\
+					croak("Invalid value in " #TYPE " stack");\
+				}\
+			}\
+		} else \
+			croak("Invalid array of " #TYPE);\
+	} STMT_END
 
 #define STACK_MEMBER_UPREF(TYPE, stack)\
 	STMT_START {\
