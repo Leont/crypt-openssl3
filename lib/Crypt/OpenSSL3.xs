@@ -2708,8 +2708,10 @@ POSTCALL:
 			SV* untrusted_sv = make_X509_STACK(aTHX_ untrusted);
 			av_store((AV*)ctx_magic->mg_obj, 2, untrusted_sv);
 		}
-	} else if (untrusted)
+	} else if (untrusted) {
+		X509_STORE_CTX_set0_untrusted(ctx, NULL);
 		sk_X509_pop_free(untrusted, X509_free);
+	}
 
 #if OPENSSL_VERSION_PREREQ(3, 2)
 
