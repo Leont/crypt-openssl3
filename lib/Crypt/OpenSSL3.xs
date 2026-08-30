@@ -911,6 +911,34 @@ DEFINE_PROVIDED_CALLBACK(EVP_MAC)
 DEFINE_PROVIDED_CALLBACK(EVP_KDF)
 DEFINE_PROVIDED_CALLBACK(EVP_SIGNATURE)
 
+static int pem_password_callback(char *buf, int size, int rwflag, void *u) {
+	dTHX;
+	dSP;
+	int result = -1;
+
+	SV* callback = (SV*)u;
+	ENTER;
+	SAVETMPS;
+	PUSHMARK(sp);
+	mXPUSHs(newSViv(rwflag));
+	PUTBACK;
+	int ret = call_sv(callback, G_SCALAR|G_EVAL);
+	SPAGAIN;
+	SV* returnee = ret > 0 ? POPs : &PL_sv_undef;
+	if (SvOK(returnee) && !SvTRUE(ERRSV)) {
+		STRLEN length;
+		const char* value = SvPVbyte(returnee, length);
+		if (length <= INT_MAX && (STRLEN)size >= length) {
+			Copy(value, buf, length, char);
+			result = (int)length;
+		}
+	}
+	PUTBACK;
+	FREETMPS;
+	LEAVE;
+	return result;
+}
+
 static ASN1_INTEGER* TS_RESP_CTX_serial_callback(struct TS_resp_ctx* ctx, void* data) {
 	dTHX;
 	dSP;
@@ -5267,7 +5295,16 @@ CODE:
 		set_buffer_length(key, length);
 
 Crypt::OpenSSL3::PKey EVP_PKEY_read_pem_private_key(class, Crypt::OpenSSL3::BIO bio, SV* password_cb = undef, const char* propq = "")
-C_ARGS: bio, NULL, NULL, NULL, NULL, propq
+	pem_password_cb* password_fptr = NULL;
+	void* password_arg = NULL;
+INIT:
+	if (SvROK(password_cb)) {
+		password_fptr = pem_password_callback;
+		password_arg = password_cb;
+	} else if (SvOK(password_cb)){
+		password_arg = SvPV_nolen(password_cb);
+	}
+C_ARGS: bio, NULL, password_fptr, password_arg, NULL, propq
 POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
