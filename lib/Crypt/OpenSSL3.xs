@@ -981,6 +981,8 @@ static int TS_RESP_CTX_time_callback(struct TS_resp_ctx* ctx, void* data, long *
 		*sec = SvIV(ST(0));
 		result = 1;
 	}
+	SP -= ret;
+	PUTBACK;
 	FREETMPS;
 	LEAVE;
 	return result;
