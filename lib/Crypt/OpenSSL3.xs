@@ -204,7 +204,7 @@ static int ASN1_DECODER_dup(pTHX_ MAGIC* mg, CLONE_PARAMS* params) {
 	ASN1_DECODER* buffer = (ASN1_DECODER*)mg->mg_ptr;
 	STRLEN used = buffer->ptr - buffer->begin;
 	STRLEN len;
-	buffer->begin = SvPVbyte(mg->mg_obj, len);
+	buffer->begin = (unsigned char*)SvPVbyte(mg->mg_obj, len);
 	buffer->ptr = buffer->begin + used;
 	buffer->end = buffer->begin + len;
 	return 0;
@@ -336,7 +336,7 @@ SV* S_ASN1_DECODER_new(pTHX_ SV* input) {
 	SV* buffer = newSVsv(input);
 	ASN1_DECODER tmp;
 	STRLEN len;
-	tmp.begin = tmp.ptr = SvPVbyte(buffer, len);
+	tmp.begin = tmp.ptr = (unsigned char*)SvPVbyte(buffer, len);
 	tmp.end = tmp.begin + len;
 	SV* result = newSV(0);
 	MAGIC* mg = sv_magicext(newSVrv(result, "Crypt::OpenSSL3::ASN1::Decoder"), buffer, PERL_MAGIC_ext, &Crypt__OpenSSL3__ASN1__Decoder_magic, (const char*)&tmp, sizeof(ASN1_DECODER));
@@ -434,7 +434,7 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 		sv_catpvs(result, "@");
 		const unsigned char* data = ASN1_STRING_get0_data(edi->nameAssigner);
 		int length = ASN1_STRING_length(edi->nameAssigner);
-		sv_catpvn(result, data, length);
+		sv_catpvn(result, (const char*)data, length);
 	}
 	return result;
 }
@@ -1396,7 +1396,7 @@ NO_OUTPUT int PEM_read(Crypt::OpenSSL3::BIO bp, OUTLIST char *name, OUTLIST char
 C_ARGS: bp, &name, &header, &ptr, &len
 POSTCALL:
 	if (RETVAL)
-		data = newSVpvn(ptr, len);
+		data = newSVpvn((const char*)ptr, len);
 	else
 		XSRETURN_EMPTY;
 CLEANUP:
@@ -1708,7 +1708,7 @@ size_t OBJ_length(Crypt::OpenSSL3::ASN1::Object obj)
 
 SV* OBJ_get_data(Crypt::OpenSSL3::ASN1::Object obj)
 CODE:
-	const char* data = OBJ_get0_data(obj);
+	const char* data = (const char*)OBJ_get0_data(obj);
 	size_t length = OBJ_length(obj);
 	RETVAL = newSVpvn(data, length);
 OUTPUT: RETVAL
@@ -2544,47 +2544,47 @@ POSTCALL:
 		set_buffer_length(hash, len);
 
 bool X509_NAME_add_entry_by_txt(Crypt::OpenSSL3::X509::Name name, const char *field, SV* data, int loc, int set)
-	const char* bytes;
+	const unsigned char* bytes;
 	int type, len;
 	size_t strlen;
 INIT:
 	if (SvUTF8(data)) {
 		type = MBSTRING_UTF8;
-		bytes = SvPVutf8(data, strlen);
+		bytes = (unsigned char*)SvPVutf8(data, strlen);
 	} else {
 		type = MBSTRING_ASC;
-		bytes = SvPVbyte(data, strlen);
+		bytes = (unsigned char*)SvPVbyte(data, strlen);
 	}
 	len = strlen;
 C_ARGS: name, field, type, bytes, len, loc, set
 
 
 bool X509_NAME_add_entry_by_OBJ(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::ASN1::Object obj, SV* data, int loc, int set)
-	const char* bytes;
+	const unsigned char* bytes;
 	int type, len;
 	size_t strlen;
 INIT:
 	if (SvUTF8(data)) {
 		type = MBSTRING_UTF8;
-		bytes = SvPVutf8(data, strlen);
+		bytes = (unsigned char*)SvPVutf8(data, strlen);
 	} else {
 		type = MBSTRING_ASC;
-		bytes = SvPVbyte(data, strlen);
+		bytes = (unsigned char*)SvPVbyte(data, strlen);
 	}
 	len = strlen;
 C_ARGS: name, obj, type, bytes, len, loc, set
 
 bool X509_NAME_add_entry_by_NID(Crypt::OpenSSL3::X509::Name name, Crypt::OpenSSL3::NID nid, SV* data, int loc, int set)
-	const char* bytes;
+	const unsigned char* bytes;
 	int type, len;
 	size_t strlen;
 INIT:
 	if (SvUTF8(data)) {
 		type = MBSTRING_UTF8;
-		bytes = SvPVutf8(data, strlen);
+		bytes = (unsigned char*)SvPVutf8(data, strlen);
 	} else {
 		type = MBSTRING_ASC;
-		bytes = SvPVbyte(data, strlen);
+		bytes = (unsigned char*)SvPVbyte(data, strlen);
 	}
 	len = strlen;
 C_ARGS: name, nid, type, bytes, len, loc, set
@@ -3061,7 +3061,7 @@ INIT:
 	unsigned char* buffer;
 C_ARGS: sct, &buffer
 POSTCALL:
-	out = newSVpvn(buffer, RETVAL);
+	out = newSVpvn((const char*)buffer, RETVAL);
 
 bool SCT_set_log_id(Crypt::OpenSSL3::X509::Transparency::Timestamp sct, const unsigned char *log_id, size_t length(log_id))
 
@@ -4669,7 +4669,7 @@ CODE:
 	const unsigned char* key;
 	size_t len;
 	if (EVP_SKEY_get0_raw_key(skey, &key, &len))
-		RETVAL = newSVpvn(key, len);
+		RETVAL = newSVpvn((const char*)key, len);
 	else
 		RETVAL = &PL_sv_undef;
 OUTPUT: RETVAL
@@ -4779,8 +4779,8 @@ CODE:
 #endif
 	{
 		size_t key_length;
-		unsigned char* key_ptr = SvPV(key, key_length);
-		if (key_length != EVP_CIPHER_get_key_length(type))
+		unsigned char* key_ptr = (unsigned char*)SvPV(key, key_length);
+		if (key_length != (size_t)EVP_CIPHER_get_key_length(type))
 			XSRETURN_NO;
 		RETVAL = EVP_CipherInit_ex2(ctx, type, key_ptr, iv, enc, params);
 	}
@@ -5113,7 +5113,7 @@ CODE:
 #endif
 	{
 		size_t key_length;
-		unsigned char* key_ptr = SvPV(key, key_length);
+		unsigned char* key_ptr = (unsigned char*)SvPV(key, key_length);
 		RETVAL = EVP_MAC_init(ctx, key_ptr, key_length, params);
 	}
 OUTPUT: RETVAL
@@ -5781,7 +5781,7 @@ CODE:
 	int ret = OSSL_ENCODER_to_data(ctx, &pdata, &pdata_len);
 	if (!ret)
 		XSRETURN_UNDEF;
-	RETVAL = newSVpvn(pdata, pdata_len);
+	RETVAL = newSVpvn((const char*)pdata, pdata_len);
 	OPENSSL_free(pdata);
 OUTPUT: RETVAL
 
