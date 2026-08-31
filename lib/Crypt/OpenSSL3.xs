@@ -4658,9 +4658,9 @@ Crypt::OpenSSL3::SKey EVP_SKEY_import_raw_key(class, const char *skeymgmtname, u
 C_ARGS: NULL, skeymgmtname, key, XSauto_length_of_key, propquery
 
 #if OPENSSL_VERSION_PREREQ(3,6)
-Crypt::OpenSSL3::SKey EVP_SKEY_import_SKEYMGMT(class, Crypt::OpenSSL3::SKey::Management skeymgmt, int selection, SV* params)
+Crypt::OpenSSL3::SKey EVP_SKEY_import_SKEYMGMT(class, Crypt::OpenSSL3::SKey::Management skeymgmt, int selection, SV* params = undef)
 INIT:
-	OSSL_PARAM* real_params = params ? params_for(EVP_SKEYMGMT_get0_imp_settable_params(skeymgmt), params) : NULL;
+	OSSL_PARAM* real_params = SvOK(params) ? params_for(EVP_SKEYMGMT_get0_imp_settable_params(skeymgmt), params) : NULL;
 C_ARGS: NULL, skeymgmt, selection, real_params
 #endif
 
