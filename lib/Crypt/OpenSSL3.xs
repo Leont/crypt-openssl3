@@ -170,13 +170,14 @@ DUPLICATING_TYPE(BN, BigNum, BigNum);
 #define BN_CTX_dup(old) BN_CTX_new()
 DUPLICATING_TYPE(BN_CTX, BigNum__Context, BigNum::Context)
 
-static void* ASN1_VALUE_dup(int type, void* value) {
-    if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN) {
-		return value;
+static void* ASN1_TYPE_dupvalue(ASN1_TYPE* any) {
+	int type = ASN1_TYPE_get(any);
+    if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN || type == V_ASN1_UNDEF) {
+		return (void*)(long)any->value.boolean;
     } else if (type == V_ASN1_OBJECT) {
-        return OBJ_dup(value);
+        return OBJ_dup(any->value.object);
     } else {
-        return ASN1_STRING_dup(value);
+        return ASN1_STRING_dup(any->value.utf8string);
     }
 }
 
@@ -2278,12 +2279,7 @@ INIT:
 	void* value = NULL;
 	if (a) {
 		type = ASN1_TYPE_get(a);
-		if (type == V_ASN1_NULL || type == V_ASN1_BOOLEAN)
-			value = a->value.ptr;
-		else if (type == V_ASN1_OBJECT)
-			value = OBJ_dup(a->value.object);
-		else
-			value = ASN1_STRING_dup(a->value.ia5string);
+		value = ASN1_TYPE_dupvalue(a);
 	}
 C_ARGS: alg, ASN1_OBJECT_dup(aobj), type, value
 
@@ -2362,7 +2358,7 @@ MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::X509::Attribute	PREFIX = X50
 
 
 Crypt::OpenSSL3::X509::Attribute X509_ATTRIBUTE_create(class, Crypt::OpenSSL3::NID nid, Crypt::OpenSSL3::ASN1::Value type)
-C_ARGS: nid, ASN1_TYPE_get(type), ASN1_VALUE_dup(ASN1_TYPE_get(type), type->value.ptr)
+C_ARGS: nid, ASN1_TYPE_get(type), ASN1_TYPE_dupvalue(type)
 POSTCALL:
 	if (!RETVAL)
 		XSRETURN_UNDEF;
