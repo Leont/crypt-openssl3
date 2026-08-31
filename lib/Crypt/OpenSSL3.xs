@@ -2387,7 +2387,7 @@ bool X509_ATTRIBUTE_set_data(Crypt::OpenSSL3::X509::Attribute attr, int attrtype
 
 SV* X509_ATTRIBUTE_get_data(Crypt::OpenSSL3::X509::Attribute attr, int idx, int type)
 CODE:
-	void* ptr = X509_ATTRIBUTE_get0_data(attr, idx, type, NULL);
+	const void* ptr = X509_ATTRIBUTE_get0_data(attr, idx, type, NULL);
 	if (!ptr)
 		RETVAL = &PL_sv_undef;
 	else if (type == V_ASN1_OBJECT)
