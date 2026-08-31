@@ -1,6 +1,8 @@
 Revision history for Crypt-OpenSSL3
 
 {{$NEXT}}
+
+0.013     2026-09-01 00:27:20+02:00 Europe/Brussels
           - Add get_param method to X509::Store
           - Handle invalid values in STACK_TO_ARRAY
           - Add password callback support when reading private keys
