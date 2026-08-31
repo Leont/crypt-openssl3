@@ -4976,11 +4976,11 @@ POSTCALL:
 		set_buffer_length(digest, outlen);
 #endif
 
-bool EVP_MD_CTX_sign_init(Crypt::OpenSSL3::MD::Context ctx, Crypt::OpenSSL3::MD type, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::PKey::Context pctx = NULL)
-C_ARGS: ctx, pctx ? &pctx : NULL, type, NULL, pkey
+bool EVP_MD_CTX_sign_init(Crypt::OpenSSL3::MD::Context ctx, Crypt::OpenSSL3::MD type, Crypt::OpenSSL3::PKey pkey)
+C_ARGS: ctx, NULL, type, NULL, pkey
 
-bool EVP_MD_CTX_sign_init_ex(Crypt::OpenSSL3::MD::Context ctx, const char* mdname, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::PKey::Context pctx = NULL, const char* props = NULL)
-C_ARGS: ctx, pctx ? &pctx : NULL, mdname, NULL, props, pkey, NULL
+bool EVP_MD_CTX_sign_init_ex(Crypt::OpenSSL3::MD::Context ctx, const char* mdname, Crypt::OpenSSL3::PKey pkey, const char* props = NULL)
+C_ARGS: ctx, NULL, mdname, NULL, props, pkey, NULL
 
 bool EVP_MD_CTX_sign_update(Crypt::OpenSSL3::MD::Context ctx, const char *d, size_t length(d))
 
@@ -5006,8 +5006,8 @@ CODE:
 		RETVAL = &PL_sv_undef;
 OUTPUT: RETVAL
 
-bool EVP_MD_CTX_verify_init(Crypt::OpenSSL3::MD::Context ctx, SV* type, Crypt::OpenSSL3::PKey pkey, Crypt::OpenSSL3::PKey::Context pctx = NULL)
-C_ARGS: ctx, pctx ? &pctx : NULL, SvOK(type) ? get_EVP_MD(aTHX_ type) : NULL, NULL, pkey
+bool EVP_MD_CTX_verify_init(Crypt::OpenSSL3::MD::Context ctx, SV* type, Crypt::OpenSSL3::PKey pkey)
+C_ARGS: ctx, NULL, SvOK(type) ? get_EVP_MD(aTHX_ type) : NULL, NULL, pkey
 	
 bool EVP_MD_CTX_verify_update(Crypt::OpenSSL3::MD::Context ctx, const char *d, size_t length(d))
 
