@@ -807,6 +807,8 @@ static OSSL_PARAM* S_params_for(pTHX_ const OSSL_PARAM* settable, SV* input) {
 				const char* ptr = SvPVbyte(sv, length);
 				OSSL_PARAM_BLD_push_octet_string(builder, found->key, ptr, length);
 			}
+		} else {
+			croak("Unknown parameter '%s'", name);
 		}
 	}
 
