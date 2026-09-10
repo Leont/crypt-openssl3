@@ -5538,13 +5538,18 @@ POSTCALL:
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::PKey::Context	PREFIX = EVP_PKEY_
 
-bool EVP_PKEY_fromdata_init(Crypt::OpenSSL3::PKey::Context ctx)
+Success EVP_PKEY_fromdata_init(Crypt::OpenSSL3::PKey::Context ctx)
 
-NO_OUTPUT bool EVP_PKEY_fromdata(Crypt::OpenSSL3::PKey::Context ctx, OUTLIST Crypt::OpenSSL3::PKey ppkey, int selection, SV* params)
-C_ARGS: ctx, &ppkey, selection, params_for(EVP_PKEY_fromdata_settable(ctx, selection), params)
-POSTCALL:
-	if (!RETVAL)
+Crypt::OpenSSL3::PKey EVP_PKEY_fromdata(Crypt::OpenSSL3::PKey::Context ctx, int selection, SV* params)
+CODE:
+	const OSSL_PARAM* settable = EVP_PKEY_fromdata_settable(ctx, selection);
+	EVP_PKEY_fromdata_init(ctx);
+	OSSL_PARAM* param = params_for(settable, params);
+	RETVAL = NULL;
+	int result = EVP_PKEY_fromdata(ctx, &RETVAL, selection, param);
+	if (result != 1)
 		XSRETURN_UNDEF;
+OUTPUT: RETVAL
 
 Success EVP_PKEY_keygen_init(Crypt::OpenSSL3::PKey::Context ctx)
 
