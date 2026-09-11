@@ -9,4 +9,4 @@ use Crypt::OpenSSL3;
 
 # ABSTRACT: Cryptography error values
 
-=method error_string
+=method string
