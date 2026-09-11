@@ -41,6 +41,8 @@ This package itself only two pieces of functionality: error handling and build c
 
 =func peek_error
 
+=func print_errors
+
 =func info
 
 =over 4

@@ -1254,6 +1254,8 @@ Crypt::OpenSSL3::Error ERR_peek_error()
 
 void ERR_clear_error()
 
+void ERR_print_errors(Crypt::OpenSSL3::BIO bio)
+
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Error	PREFIX = ERR_
 
 SV* ERR_error_string(Crypt::OpenSSL3::Error e, size_t length = 128)
