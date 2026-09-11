@@ -309,6 +309,8 @@ typedef OSSL_HPKE_SUITE* Crypt__OpenSSL3__HPKE;
 #undef OPENSSL_VERSION_TEXT
 #define OPENSSL_VERSION_TEXT OPENSSL_VERSION
 
+#define ERR_error_value(e) (e)
+
 #define BIO_new_mem() BIO_new(BIO_s_mem())
 #define BIO_POLL_DESCRIPTOR_new(class) safecalloc(1, sizeof(BIO_POLL_DESCRIPTOR))
 #define BIO_POLL_DESCRIPTOR_type(desc) ((desc)->type)
@@ -1257,6 +1259,8 @@ void ERR_clear_error()
 void ERR_print_errors(Crypt::OpenSSL3::BIO bio)
 
 MODULE = Crypt::OpenSSL3	PACKAGE = Crypt::OpenSSL3::Error	PREFIX = ERR_error_
+
+long ERR_error_value(Crypt::OpenSSL3::Error e)
 
 SV* ERR_error_string(Crypt::OpenSSL3::Error e, size_t length = 128)
 CODE:

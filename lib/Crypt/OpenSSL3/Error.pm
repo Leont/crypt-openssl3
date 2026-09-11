@@ -10,3 +10,5 @@ use Crypt::OpenSSL3;
 # ABSTRACT: Cryptography error values
 
 =method string
+
+=method value
