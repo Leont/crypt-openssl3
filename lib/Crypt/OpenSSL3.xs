@@ -469,6 +469,7 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define X509_STORE_CTX_set_trusted_stack X509_STORE_CTX_set0_trusted_stack
 #define X509_STORE_CTX_set_untrusted X509_STORE_CTX_set0_untrusted
 #define X509_STORE_CTX_set_verified_chain X509_STORE_CTX_set0_verified_chain
+#define X509_STORE_CTX_set_crls X509_STORE_CTX_set0_crls
 #define X509_REQ_new X509_REQ_new_ex
 #define X509_REQ_read_der d2i_X509_REQ_bio
 #define X509_REQ_write_der i2d_X509_REQ_bio
@@ -1369,7 +1370,11 @@ unsigned short BIO_ADDR_rawport(Crypt::OpenSSL3::BIO::Address ap)
 
 char *BIO_ADDR_hostname_string(Crypt::OpenSSL3::BIO::Address ap, int numeric)
 INTERFACE:
-	BIO_ADDR_hostname_string  BIO_ADDR_service_string  BIO_ADDR_path_string
+	BIO_ADDR_hostname_string  BIO_ADDR_service_string
+CLEANUP:
+	OPENSSL_free(RETVAL);
+
+char *BIO_ADDR_path_string(Crypt::OpenSSL3::BIO::Address ap)
 CLEANUP:
 	OPENSSL_free(RETVAL);
 

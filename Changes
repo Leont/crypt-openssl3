@@ -4,6 +4,7 @@ Revision history for Crypt-OpenSSL3
           - Make unknown input parameters croak
           - Work around deinitialization bug in EVP_PKEY_fromdata_settable
           - Fix prefix for Error class
+          - Eliminate superfluous argument to BIO_ADDR_path_string
 
 0.013     2026-09-01 00:27:20+02:00 Europe/Brussels
           - Add get_param method to X509::Store
