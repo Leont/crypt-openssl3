@@ -15,27 +15,27 @@ use Crypt::OpenSSL3;
 
 =method from_string
 
-=method aead_id
-
 =method check
 
 =method default
+
+=method get_aead_id
 
 =method get_ciphertext_size
 
 =method get_grease_value
 
+=method get_kdf_id
+
+=method get_kem_id
+
 =method get_public_encap_size
 
 =method get_recommended_ikmelen
 
-=method kdf_id
-
-=method kem_id
+=method get_suite
 
 =method keygen
-
-=method suite
 
 =head1 CONSTANTS
 

@@ -712,9 +712,9 @@ static int EVP_PKEY_verify_init_ex2(EVP_PKEY_CTX *ctx, EVP_SIGNATURE *algo, cons
 #define OSSL_HPKE_CTX_set_ikme OSSL_HPKE_CTX_set1_ikme
 #define OSSL_HPKE_decapsulate OSSL_HPKE_decap
 #define OSSL_HPKE_check OSSL_HPKE_suite_check
-#define OSSL_HPKE_kem_id(suite) (suite)->kem_id
-#define OSSL_HPKE_kdf_id(suite) (suite)->kdf_id
-#define OSSL_HPKE_aead_id(suite) (suite)->aead_id
+#define OSSL_HPKE_get_kem_id(suite) (suite)->kem_id
+#define OSSL_HPKE_get_kdf_id(suite) (suite)->kdf_id
+#define OSSL_HPKE_get_aead_id(suite) (suite)->aead_id
 #endif
 
 #define CONSTANT2(PREFIX, VALUE) newCONSTSUB(stash, #VALUE, newSVuv(PREFIX##VALUE))
@@ -5888,16 +5888,16 @@ CODE:
 	}
 OUTPUT: RETVAL
 
-SV* OSSL_HPKE_suite(Crypt::OpenSSL3::HPKE suite)
+SV* OSSL_HPKE_get_suite(Crypt::OpenSSL3::HPKE suite)
 CODE:
 	RETVAL = newSVpvn((const char*)suite, sizeof *suite);
 OUTPUT: RETVAL
 
-unsigned short OSSL_HPKE_kem_id(Crypt::OpenSSL3::HPKE suite)
+unsigned short OSSL_HPKE_get_kem_id(Crypt::OpenSSL3::HPKE suite)
 
-unsigned short OSSL_HPKE_kdf_id(Crypt::OpenSSL3::HPKE suite)
+unsigned short OSSL_HPKE_get_kdf_id(Crypt::OpenSSL3::HPKE suite)
 
-unsigned short OSSL_HPKE_aead_id(Crypt::OpenSSL3::HPKE suite)
+unsigned short OSSL_HPKE_get_aead_id(Crypt::OpenSSL3::HPKE suite)
 
 void OSSL_HPKE_get_grease_value(Crypt::OpenSSL3::HPKE suite, OUTLIST SV* enc, OUTLIST SV* ct, size_t pt_length, const char *propq = NULL)
 CODE:
