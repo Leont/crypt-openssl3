@@ -2985,7 +2985,9 @@ OUTPUT: RETVAL
 
 bool CTLOG_STORE_add_log_base64(Crypt::OpenSSL3::X509::Transparency::Log::Store store, const char* base64, const char* name, const char* propq = NULL)
 CODE:
-	CTLOG* log = CTLOG_new_from_base64_ex(base64, name, NULL, propq);
+	CTLOG* log = NULL;
+	if (!CTLOG_new_from_base64_ex(&log, base64, name, NULL, propq))
+		XSRETURN_NO;
 	RETVAL = CTLOG_STORE_add0_log(store, log);
 	if (!RETVAL)
 		CTLOG_free(log);

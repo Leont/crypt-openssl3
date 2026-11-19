@@ -1,6 +1,7 @@
 Revision history for Crypt-OpenSSL3
 
 {{$NEXT}}
+          - Make add_log_base64 compile on OpenSSL 4.1
           - Make unknown input parameters croak
           - Work around deinitialization bug in EVP_PKEY_fromdata_settable
           - Fix prefix for Error class
