@@ -17,11 +17,11 @@ use Crypt::OpenSSL3;
 
 =method dup
 
+=method get_kdf
+
 =method get_kdf_size
 
 =method get_param
-
-=method kdf
 
 =method reset
 

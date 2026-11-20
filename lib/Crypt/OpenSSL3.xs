@@ -658,7 +658,6 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 #define EVP_KDF_derive_SKey EVP_KDF_derive_SKEY
 #define EVP_KDF_CTX_set_SKey EVP_KDF_CTX_set_SKEY
 #define EVP_KDF_CTX_get_name EVP_KDF_CTX_get0_name
-#define EVP_KDF_CTX_kdf(ctx) (EVP_KDF*)EVP_KDF_CTX_kdf(ctx)
 
 #define EVP_SIGNATURE_get_name EVP_SIGNATURE_get0_name
 #define EVP_SIGNATURE_get_description EVP_SIGNATURE_get0_description
@@ -5203,9 +5202,15 @@ CODE:
 	GENERATE_GET_PARAM(EVP_KDF_CTX, ctx, name)
 OUTPUT: RETVAL
 
-Crypt::OpenSSL3::KDF EVP_KDF_CTX_kdf(Crypt::OpenSSL3::KDF::Context ctx)
-POSTCALL:
+Crypt::OpenSSL3::KDF EVP_KDF_CTX_get_kdf(Crypt::OpenSSL3::KDF::Context ctx)
+CODE:
+#if OPENSSL_VERSION_PREREQ(4, 1)
+	RETVAL = EVP_KDF_CTX_get1_kdf(ctx);
+#else
+	RETVAL = (EVP_KDF*)EVP_KDF_CTX_kdf(ctx);
 	EVP_KDF_up_ref(RETVAL);
+#endif
+OUTPUT: RETVAL
 
 #if OPENSSL_VERSION_PREREQ(3, 6)
 bool EVP_KDF_CTX_set_SKey(Crypt::OpenSSL3::KDF::Context ctx, Crypt::OpenSSL3::SKey key, const char *paramname = NULL);
