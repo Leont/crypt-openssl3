@@ -350,9 +350,14 @@ SV* S_ASN1_DECODER_new(pTHX_ SV* input) {
 #define ASN1_DECODER_new(input) S_ASN1_DECODER_new(aTHX_ input)
 #define ASN1_DECODER_get_bytes_left(buffer) (buffer->end - buffer->ptr)
 
+#if !OPENSSL_VERSION_PREREQ(4, 1)
+#define ASN1_STRING_set1_data ASN1_STRING_set
+#define ASN1_STRING_get_length ASN1_STRING_length
+#endif
+
 SV* S_ASN1_STRING_to_SV(pTHX_ int type, const ASN1_STRING* x) {
 	const unsigned char* data = ASN1_STRING_get0_data(x);
-	int length = ASN1_STRING_length(x);
+	int length = ASN1_STRING_get_length(x);
 	SV* result = newSVpvn((const char*)data, length);
 	if (type == V_ASN1_UTF8STRING)
 		sv_utf8_decode(result);
@@ -365,7 +370,7 @@ ASN1_STRING* S_ASN1_STRING_from_SV(pTHX_ int type, SV* value) {
 	bool utf8 = type == V_ASN1_UTF8STRING;
 	const char* ptr = utf8 ? SvPVutf8(value, length) : SvPVbyte(value, length);
 	ASN1_STRING* result = ASN1_STRING_type_new(type);
-	ASN1_STRING_set(result, ptr, length);
+	ASN1_STRING_set1_data(result, ptr, length);
 	return result;
 }
 #define ASN1_STRING_from_SV(type, value) S_ASN1_STRING_from_SV(aTHX_ type, value)
@@ -436,7 +441,7 @@ SV* S_EDIPARTYNAME_to_string(pTHX_ EDIPARTYNAME* edi) {
 	if (edi->nameAssigner) {
 		sv_catpvs(result, "@");
 		const unsigned char* data = ASN1_STRING_get0_data(edi->nameAssigner);
-		int length = ASN1_STRING_length(edi->nameAssigner);
+		int length = ASN1_STRING_get_length(edi->nameAssigner);
 		sv_catpvn(result, (const char*)data, length);
 	}
 	return result;
