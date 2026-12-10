@@ -29,6 +29,7 @@ static unsigned char* S_make_buffer(pTHX_ SV** retval, size_t size) {
 		croak("Invalid buffer size (%" UVuf ")", (UV)size);
 	*retval = newSVpv("", 0);
 	char* ptr = SvGROW(*retval, size + 1);
+	SvPOK_off(*retval);
 	return (unsigned char*)ptr;
 }
 #define make_buffer(svp, size) S_make_buffer(aTHX_ svp, size)
